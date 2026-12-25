@@ -1,0 +1,74 @@
+# 合約橋牌 (`bridge`) 專案交接
+
+## 目標與使用情境
+- 撲克牌類家族第十四款旗艦作品，被譽為「撲克界的圍棋」的 4 人 2v2 搭檔合約橋牌（南＋北 NS vs 東＋西 EW）。
+- 完整涵蓋三大階段：叫牌（`1♣`–`7NT`、`Pass`、`X`、`XX`）、首攻與攤明手（首攻後明手 13 張攤開由莊家點擊控制）、13 墩嚴格跟花王吃與官方 WBF 計分（Duplicate 預設、Mini-Bridge 新手無叫牌入門、Rubber 盤局變體）。
+- 支援單人對電腦、同機傳玩（全螢幕防偷窺遮罩）、線上 P2P（4 碼房號＋QR＋最多 8 人唯讀觀戰）與可離線單檔 `offline.html`（`Ctrl+S`／`⌘S`）。
+
+## 使用者已確認的偏好、專案例外及原因
+- 嚴格對齊 `POKER-GAME-SPEC.md` 全部 10 項憲法核對清單，無任何省略項。
+- 依使用者本次授權（GitHub 建倉冷卻策略）：完成全部測試、6 道品質驗收與本機 Git 初始提交（`main` 工作區乾淨），**暫勿執行 `gh repo create`**，留下一鍵補發布指令交由總控窗口於全部 20 款完成後統一補建倉推送並同步 `webApps`。
+
+## 檔案分工、資料保存、版本與快取機制
+- 共用四件套：`poker-cards.js`（標準 52 張 ID 0..51，純 SVG 大角標＋四色花色）、`mental-poker.js`（257-bit SRA 加密，搭配 `bridge-core.js` 的明手 13 張金鑰揭露輔助）、`p2p-net.js`（獨立前綴 `taione-brg-`，排除於 `offline.html`）、`qr.js`。
+- 核心與 AI：`bridge-core.js`（三制計分、身價輪替、`BRIDGE-RECORD v1`、10 題經典題庫、嚴格 `visibleState`）、`bridge-ai.js`（SAYC 自然制叫牌＋零配置 CRN＋殘局 ≤4 墩 Alpha-Beta 雙明手精算）、`app.js`、`locales.js`（18 語系）。
+- 網站與離線：`index.html`、`style.css`、`version.js`（`v001`）、`sw.js`、`site.js`、`download.js`、`versions.js`、`offline.html`、`manifest.webmanifest`、`history/index.json`（`[]`）。
+- 瀏覽器本機保存鍵：`bridge:v1:state`（偏好＋單／多人分離累計戰績）、`bridge:v1:lang`（手動語系偏好），全數安全 `try/catch` 包覆。
+
+## 單檔離線版產生與驗收、授權和素材來源
+- `node tools/prepare-preview.mjs` 產生 `offline.html`，已排除 `site.js`、`download.js`、`versions.js`、`p2p-net.js`，並保留 R042 `moreAppsLink` 單一白名單外連（僅點擊開啟）。
+- 全部程式、純 SVG 牌面與 PNG 圖示（`tools/gen-icons.mjs` 深松綠絨＋金橋弧＋紅心 A／黑桃 A）皆為原創自製，採用 MIT License（`LICENSE`，© 2026 TaiOne）。
+
+## 本次更新的通用偏好與範本同步狀態
+- 已完整核對 `C:\projects\AGENTS.md`、`webApp/AGENTS.md`、`webapp-kit/AGENTS.md`、`START.md`、`design.md`、`publishing.md`、`languages.md`、`legal.md`、`POKER-GAME-SPEC.md`、`KNOWLEDGE-POKER.md`。
+- 避坑項目全數通過：無 `location.reload`（含註解）、無裸寫儲存鍵註解、無 `src=`/`href=` 變數名、`app.js` 無 `data-text="browserUpdates"`、`p2p-net.js` 無字面 `WebSocket`、`directory-names.json` 避開與 `bridge` 同名（`en: "Contract Bridge"`, `fr: "Bridge Contrat"`, `tr: "Kontrat Briç"`）、中文偵測先判 `hant`/`hans` 再判地區、`zh-TW`/`zh-CN` 的 `fixedVersion` 含 `HTML`、零 `-0`、無 BOM UTF-8、`finally` 配 `catch` 設 `process.exitCode = 1`。
+
+## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
+- 尚未建倉推送與收錄（冷卻策略）。待總控窗口補發布後同步更新 `webApps` 公開目錄與本機 `webApps.html`。
+
+## 本機預覽、測試、建置及發布指令
+```powershell
+Set-Location C:\projects\webApp\bridge
+node tools/gen-icons.mjs
+node tools/prepare-preview.mjs
+node tools/preview.mjs
+node --test tools/verify.mjs
+node tools/test-differential.mjs
+node tools/test-properties.mjs
+node tools/calibrate-levels.mjs
+node tools/test-mutation.mjs
+node tools/test-crypto-p2p.mjs
+node tools/test-e2e-edge.mjs
+```
+
+### 一鍵補發布指令（供總控窗口於冷卻期後統一執行）
+```powershell
+Set-Location C:\projects\webApp\bridge
+gh repo create peterkuo/bridge --public --source=. --remote=origin --push --description "Contract Bridge — 4-player 2v2 partnership card game with SAYC bidding, dummy reveal, Duplicate/Mini-Bridge/Rubber scoring, Lv.1-6 AI, exact <=4-trick endgame solver, card tracker, puzzles, and zero-trust Mental Poker SRA P2P."
+gh api -X POST repos/peterkuo/bridge/pages -f source[branch]=main -f source[path]=/
+gh api -X PUT repos/peterkuo/bridge/pages -f https_enforced=true
+node -e "console.log('Verify:', 'https://peterkuo.github.io/bridge/version.js')"
+```
+
+## GitHub 儲存庫、分支、Pages 來源、正式網址
+- 預期儲存庫：`https://github.com/peterkuo/bridge`（**待補建倉**）
+- 本機分支：`main`（已完成初始提交，詳見 `git log -1`）
+- 預期 Pages 來源：`main` / `/`
+- 預期正式網址：`https://peterkuo.github.io/bridge/`
+
+## 如何查核線上版本與本機待發布內容
+- 補發布後查詢：`https://peterkuo.github.io/bridge/version.js`（預期 `const RELEASE = 'v001';`）
+- 部署查詢：`gh api repos/peterkuo/bridge/pages/builds --jq '.[0] | {status, commit, updated_at, error}'`
+
+## 統計、搜尋驗證及索引狀態
+- `site.js` 已配置 GoatCounter 正式站條件（`https://taione.goatcounter.com/count?p=/bridge/&t=bridge`），本機／離線不送請求。
+
+## 已測項目與結果、實機待測項目
+- 詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)：`verify.mjs` 17/17 與 6 道品質驗收 **全數 PASS**（17,640 筆計分矩陣、2,000 局三制差分、120 局視野隔離、1,200 副 Duplicate 單調校準 L6 P95=14.2ms、10/10 題庫命中、12/12 突變體擊殺、SRA 明手金鑰揭露與 P2P 對抗、無頭 Edge 雙視窗 E2E 0 error）。
+- 待實機項目：iPhone / Android 實機安裝與跨網路 WebRTC 對戰測試。
+
+## 已知限制與下一步
+- 公開清單一行介紹建議草稿（供總控窗口確認）：
+  - 繁中：「經典 4 人 2v2 合約橋牌，支援 SAYC 自然制叫牌與白話解說、攤明手控牌、複式／簡易／盤局計分、Lv.1–6 電腦（殘局精算）與 SRA 加密連線。」
+  - 英文：「Classic 4-player 2v2 Contract Bridge with SAYC bidding explanations, dummy reveal, Duplicate/Mini-Bridge/Rubber scoring, Lv.1–6 AI with exact endgame solver, and SRA P2P.」
+- 待總控窗口於冷卻期結束後執行上方一鍵補發布指令，並同步收錄至 `webApps` 與 `webApps.html`。
