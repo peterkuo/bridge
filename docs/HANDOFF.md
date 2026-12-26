@@ -65,6 +65,15 @@ node -e "console.log('Verify:', 'https://peterkuo.github.io/bridge/version.js')"
 
 ## 已測項目與結果、實機待測項目
 - 詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)：`verify.mjs` 17/17 與 6 道品質驗收 **全數 PASS**（17,640 筆計分矩陣、2,000 局三制差分、120 局視野隔離、1,200 副 Duplicate 單調校準 L6 P95=14.2ms、10/10 題庫命中、12/12 突變體擊殺、SRA 明手金鑰揭露與 P2P 對抗、無頭 Edge 雙視窗 E2E 0 error）。
+- 2026-12-26 七點式靜態審查與千局無頭壓測（`tools/state-test.mjs`）：
+  - 修復 5 組穩定性與資訊隔離缺陷（最小局部 Diff）：
+    1. `bridge-core.js`：`cloneState` 補深拷貝 `priorPlayedCards` 與 `cryptoProof` 並對齊 `tricks` 物件鍵序（`{ leader, plays, winner }`），避免殘局題 Undo 遺失已出牌資訊及 JSON 鍵序不對稱。
+    2. `bridge-core.js`：補齊純 JSON 的 `seq`、`controllerEpoch`、`processedReqIds`（上限 500）與 `applyAction`（終局判斷前先檢 `reqId` 冪等、舊 `seq`、舊 `controllerEpoch`）；新增 `sanitizeStateForPlayer`（統一遮蔽 `seed`、`cryptoProof`、`processedReqIds`、私有叫牌 `note`、非終局 `initialHands`/`showdownHands`、未開牌 `dummyHand` 與他家手牌，保留 `handCounts`）；強化 `applyMiniBridgeContract`（擋 `boolean`/`null`/`''`）、`isCallLegal`/`applyBid`/`applyPlayCard`（`Number.isInteger(seat)`）、`createRound`（`zeroSafe(initialMatchScores)` 防 `-0`）與 `parseRecord`（`Number.isFinite`）。
+    3. `p2p-net.js`：`filterForSpectator` 內建不依賴 `root.MentalPoker` 的機密黑名單（補攔 `proof`/`mp_proof`），剝除 `bid.note` 與 `state_sync` 的 `initialHands`/`seed`/`cryptoProof`/`proof`/`undoStack`/`redoStack`/`processedReqIds`/`reqIds` 及非終局 `showdownHands`；`ws.onopen` 補 `closed` 守衛並於 `close()` 清除 `heartbeatTimer`。
+    4. `app.js`：P2P 改採最低空席 `[1,2,3]`＋`reconnectToken` 重連歸位，改由房主權威處理 `bid_req`/`play_req`/`undo_req` 並逐席下發 `sanitizeStateForPlayer`（移除客端補假牌本地推局），新增 `p2pSyncedSeq` 防跨房誤丟首包，集中式 `cleanup()` 清除 `aiTimer`/`toastTimer`/`p2pReconnectTimers` 並於 `beforeunload` 呼叫。
+    5. `app.js`：`scheduleAI` 綁定 `controllerEpoch`/`seq`/`boardNo` 防幽靈回合；Undo/Redo 遞增覆寫 `seq`/`controllerEpoch` 並回滾終局統計 `lastRecordedResult` 防重複計分；`renderSeats` 改讀 `state.handCounts?.[s] ?? state.hands[s].length`；`renderTracker` 改以聯集集合計算 `unseen`；`renderEval` 補 `#passCurtain` 防偷窺遮罩與北家 AI 代打視角修正（`hintBtn` 同步改用 `getActingControllerSeat()`）；`renderResultOverlay` 支援 `showdownHands`；`ioImportBtn` 重置完整 UI/P2P 暫存狀態；`note`/`moveLogItems` 補 `escapeHtml`。
+  - 驗證全數 PASS：`node tools/offline.mjs`、`node tools/state-test.mjs`（`PASS: [bridge] 1000 games, 0 errors`）、`node --test tools/verify.mjs`（17/17）、`stability-lint.mjs`（0 error / 0 warn）、`test-differential.mjs`（17,640 筆計分＋2,000 局）、`test-properties.mjs`（120 局）、`test-crypto-p2p.mjs`、`test-e2e-edge.mjs`（雙視窗 P2P SRA＋離線單檔 0 error）。
+  - `[KNOWN_BUGS_CANDIDATE]` [P2P 跨房 seq 殘留誤丟首包] 客端加入新房時若沿用上一局／單機的 `state.seq` 比對新房主的 `state_sync.seq`，會將新房主首包當成舊包丟棄而停在舊局 -> 與本機 `state.seq` 分離追蹤 `p2pSyncedSeq`，於每次新連線／進房重置為 `-1`。
 - 待實機項目：iPhone / Android 實機安裝與跨網路 WebRTC 對戰測試。
 
 ## 已知限制與下一步

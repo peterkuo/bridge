@@ -303,6 +303,7 @@
   }
 
   function isCallLegal(auction, seat, callCode) {
+    if (!Number.isInteger(seat) || seat < 0 || seat > 3) return false;
     const c = parseCall(callCode);
     if (!c) return false;
     const info = analyzeAuction(auction, 0); // dealer irrelevant for legality except team check uses entry.seat
@@ -618,7 +619,7 @@
       ? o.hands.map(h => sortHandBridge(h, -1))
       : dealHandsFromDeck(deck);
     const hands = initialHands.map(h => h.slice());
-    const initialMatchScores = o.initialMatchScores ? o.initialMatchScores.slice() : [0, 0];
+    const initialMatchScores = o.initialMatchScores ? [zeroSafe(o.initialMatchScores[0]), zeroSafe(o.initialMatchScores[1])] : [0, 0];
 
     const initRubber = {
       belowLine: rubberState.belowLine.slice(),
@@ -652,7 +653,10 @@
       puzzleId: o.puzzleId || null,
       puzzleTargetTricks: o.puzzleTargetTricks != null ? o.puzzleTargetTricks : null,
       totalTricks: initialHands[0].length,
-      cryptoProof: o.cryptoProof || null
+      cryptoProof: o.cryptoProof || null,
+      seq: 0,
+      controllerEpoch: 0,
+      processedReqIds: []
     };
 
     if (rules.scoring === 'minibridge') {
@@ -662,7 +666,7 @@
   }
 
   function cloneState(s) {
-    return {
+    const cloned = {
       rules: Object.assign({}, s.rules),
       boardNo: s.boardNo,
       dealer: s.dealer,
@@ -675,7 +679,7 @@
       contract: s.contract ? Object.assign({}, s.contract) : null,
       dummyRevealed: s.dummyRevealed,
       currentTrick: s.currentTrick.map(p => Object.assign({}, p)),
-      tricks: s.tricks.map(t => ({ leader: t.leader, winner: t.winner, plays: t.plays.map(p => Object.assign({}, p)) })),
+      tricks: s.tricks.map(t => ({ leader: t.leader, plays: t.plays.map(p => Object.assign({}, p)), winner: t.winner })),
       tricksWon: s.tricksWon.slice(),
       voidSuits: s.voidSuits.map(v => v.slice()),
       initialMatchScores: s.initialMatchScores.slice(),
@@ -702,12 +706,18 @@
       puzzleId: s.puzzleId,
       puzzleTargetTricks: s.puzzleTargetTricks,
       totalTricks: s.totalTricks,
-      cryptoProof: s.cryptoProof
+      cryptoProof: s.cryptoProof ? JSON.parse(JSON.stringify(s.cryptoProof)) : null,
+      seq: s.seq || 0,
+      controllerEpoch: s.controllerEpoch || 0,
+      processedReqIds: Array.isArray(s.processedReqIds) ? s.processedReqIds.slice() : []
     };
+    if (s.priorPlayedCards) cloned.priorPlayedCards = s.priorPlayedCards.slice();
+    return cloned;
   }
 
   function applyBid(state, seat, callCode, note) {
     if (state.phase !== 'auction') throw new Error('Not in auction phase');
+    if (!Number.isInteger(seat) || seat < 0 || seat > 3) throw new Error('Invalid seat for bid');
     if (seat !== state.turnSeat) throw new Error('Wrong turn seat for bid');
     const c = parseCall(callCode);
     if (!c || !isCallLegal(state.auction, seat, c.code)) throw new Error('Illegal call: ' + callCode);
@@ -730,11 +740,16 @@
     } else {
       state.turnSeat = info.turnSeat;
     }
+    state.seq = (state.seq || 0) + 1;
     return state;
   }
 
   function applyMiniBridgeContract(state, level, strain) {
     if (state.phase !== 'minibridge_select') throw new Error('Not in mini-bridge selection phase');
+    if (typeof level === 'boolean' || level === null || level === '' ||
+        typeof strain === 'boolean' || strain === null || strain === '') {
+      throw new Error('Invalid mini-bridge contract');
+    }
     const lvl = Number(level);
     const st = Number(strain);
     if (!Number.isInteger(lvl) || lvl < 1 || lvl > 7 || !Number.isInteger(st) || st < 0 || st > 4) {
@@ -759,12 +774,15 @@
     state.turnSeat = state.contract.leader;
     state.dummyRevealed = false;
     for (let s = 0; s < 4; s++) state.hands[s] = sortHandBridge(state.hands[s], state.contract.trumpSuit);
+    state.seq = (state.seq || 0) + 1;
     return state;
   }
 
   function applyPlayCard(state, seat, cardId) {
     if (state.phase !== 'play') throw new Error('Not in play phase');
+    if (!Number.isInteger(seat) || seat < 0 || seat > 3) throw new Error('Invalid seat for play');
     if (seat !== state.turnSeat) throw new Error('Wrong turn seat for play');
+    if (!Number.isInteger(cardId)) throw new Error('Invalid card id: ' + cardId);
     const hand = state.hands[seat];
     const idx = hand.indexOf(cardId);
     if (idx === -1) throw new Error('Card not in hand: ' + cardId);
@@ -817,7 +835,53 @@
     } else {
       state.turnSeat = nextSeat(seat);
     }
+    state.seq = (state.seq || 0) + 1;
     return state;
+  }
+
+  function recordReqId(state, reqId) {
+    if (!reqId || typeof reqId !== 'string') return;
+    if (!Array.isArray(state.processedReqIds)) state.processedReqIds = [];
+    state.processedReqIds.push(reqId);
+    if (state.processedReqIds.length > 500) state.processedReqIds.splice(0, state.processedReqIds.length - 500);
+  }
+
+  // Authoritative state action entry point:
+  // Checks reqId idempotency, stale seq, and stale controllerEpoch BEFORE terminal phase checks.
+  function applyAction(state, action) {
+    if (!action || typeof action !== 'object') throw new Error('Invalid action');
+    if (action.reqId && Array.isArray(state.processedReqIds) && state.processedReqIds.includes(action.reqId)) {
+      return state;
+    }
+    if (typeof action.seq === 'number' && Number.isFinite(action.seq) && action.seq < (state.seq || 0)) {
+      return state;
+    }
+    if (typeof action.controllerEpoch === 'number' && Number.isFinite(action.controllerEpoch) &&
+        action.controllerEpoch < (state.controllerEpoch || 0)) {
+      return state;
+    }
+    if (action.type === 'reconnect_takeover') {
+      state.controllerEpoch = (state.controllerEpoch || 0) + 1;
+      state.seq = (state.seq || 0) + 1;
+      recordReqId(state, action.reqId);
+      return state;
+    }
+    if (action.type === 'bid') {
+      applyBid(state, action.seat, action.call, action.note);
+      recordReqId(state, action.reqId);
+      return state;
+    }
+    if (action.type === 'play') {
+      applyPlayCard(state, action.seat, action.card);
+      recordReqId(state, action.reqId);
+      return state;
+    }
+    if (action.type === 'minibridge') {
+      applyMiniBridgeContract(state, action.level, action.strain);
+      recordReqId(state, action.reqId);
+      return state;
+    }
+    throw new Error('Unknown action type: ' + action.type);
   }
 
   // Strictly isolated view for AI, Evaluator, and Spectators (NO peeking at unrevealed hands!)
@@ -860,6 +924,47 @@
       // Keep declarer aware of who controls dummy
       controlsDummy: !isSpectator && state.contract && !state.contract.passedOut && state.contract.declarer === viewerSeat && state.dummyRevealed
     };
+  }
+
+  // Strictly sanitized snapshot for P2P peers / spectators (zero unrevealed hand, seed, or proof leaks)
+  function sanitizeStateForPlayer(state, viewerSeat, opts) {
+    const o = opts || {};
+    const isSpectator = !Number.isInteger(viewerSeat) || viewerSeat < 0 || viewerSeat > 3;
+    const showAll = state.phase === 'done' && Boolean(o.showdown);
+    const vs = buildVisibleState(state, isSpectator ? -1 : viewerSeat, o);
+    const dummySeat = vs.dummySeat;
+    const canSeeDummy = dummySeat >= 0 && (state.dummyRevealed || showAll || viewerSeat === dummySeat);
+    const maskedHands = [0, 1, 2, 3].map(s => {
+      if (showAll) return state.hands[s].slice();
+      if (!isSpectator && s === viewerSeat) return state.hands[s].slice();
+      if (canSeeDummy && s === dummySeat) return state.hands[s].slice();
+      return [];
+    });
+    return Object.assign({}, vs, {
+      hands: maskedHands,
+      initialHands: showAll ? state.initialHands.map(h => h.slice()) : [[], [], [], []],
+      initialMatchScores: state.initialMatchScores.slice(),
+      matchScores: state.matchScores.slice(),
+      rubberState: state.rubberState ? {
+        belowLine: state.rubberState.belowLine.slice(),
+        aboveLine: state.rubberState.aboveLine.slice(),
+        gamesWon: state.rubberState.gamesWon.slice(),
+        rubberOver: Boolean(state.rubberState.rubberOver),
+        rubberWinner: state.rubberState.rubberWinner,
+        rubberBonus: state.rubberState.rubberBonus || 0
+      } : null,
+      miniBridge: state.miniBridge ? Object.assign({}, state.miniBridge, {
+        hcps: state.miniBridge.hcps.slice(),
+        fitCounts: state.miniBridge.fitCounts.slice()
+      }) : null,
+      result: state.phase === 'done' && state.result ? Object.assign({}, state.result) : null,
+      seed: null,
+      cryptoProof: null,
+      puzzleId: state.puzzleId || null,
+      puzzleTargetTricks: state.puzzleTargetTricks != null ? state.puzzleTargetTricks : null,
+      seq: state.seq || 0,
+      controllerEpoch: state.controllerEpoch || 0
+    });
   }
 
   // ---- Mental Poker SRA Dummy Key Reveal Helpers ----
@@ -944,12 +1049,16 @@
         if (map.dealer && SEAT_LETTERS.includes(map.dealer)) dealer = SEAT_LETTERS.indexOf(map.dealer);
         if (map.vul && ['none', 'ns', 'ew', 'both'].includes(map.vul)) vul = map.vul;
       } else if (tag === 'INIT_SCORES') {
-        initialMatchScores = [Number(parts[1]) || 0, Number(parts[2]) || 0];
+        const s0 = Number(parts[1]), s1 = Number(parts[2]);
+        initialMatchScores = [Number.isFinite(s0) ? Math.trunc(s0) : 0, Number.isFinite(s1) ? Math.trunc(s1) : 0];
       } else if (tag === 'RUBBER') {
         const map = {};
         for (let k = 1; k < parts.length; k++) {
           const [key, val] = parts[k].split('=');
-          map[key] = (val || '0,0').split(',').map(Number);
+          map[key] = (val || '0,0').split(',').map(v => {
+            const n = Number(v);
+            return Number.isFinite(n) ? Math.trunc(n) : 0;
+          });
         }
         rubberState = { belowLine: map.below || [0, 0], aboveLine: map.above || [0, 0], gamesWon: map.games || [0, 0] };
       } else if (tag === 'PUZZLE') {
@@ -1363,7 +1472,9 @@
     applyBid,
     applyMiniBridgeContract,
     applyPlayCard,
+    applyAction,
     buildVisibleState,
+    sanitizeStateForPlayer,
     releaseDummyKeyBundle,
     unsealDummyHand,
     serializeRecord,

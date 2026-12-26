@@ -36,16 +36,35 @@
 
   function filterForSpectator(msg) {
     if (!msg || typeof msg !== 'object') return null;
-    if (root.MentalPoker && !root.MentalPoker.sanitizeForSpectator(msg)) return null;
+    if (msg.type === 'mp_card_key' && msg.scope !== 'public') return null;
     if (msg.type === 'private_hand' || msg.type === 'mp_hand_private' ||
-        msg.type === 'mp_key_handover' || msg.type === 'dummy_key_bundle') {
+        msg.type === 'mp_key_handover' || msg.type === 'dummy_key_bundle' ||
+        msg.type === 'proof' || msg.type === 'mp_proof') {
       return null;
     }
-    if (msg.type === 'state_sync' && msg.state && !msg.state.dummyRevealed) {
-      const cloned = Object.assign({}, msg, {
-        state: Object.assign({}, msg.state, { dummyHand: null, hands: null })
+    if (root.MentalPoker && !root.MentalPoker.sanitizeForSpectator(msg)) return null;
+    if (msg.type === 'bid') {
+      return Object.assign({}, msg, { note: null });
+    }
+    if (msg.type === 'state_sync' && msg.state && typeof msg.state === 'object') {
+      const nextState = Object.assign({}, msg.state, {
+        initialHands: null,
+        seed: null,
+        cryptoProof: null,
+        proof: null,
+        undoStack: null,
+        redoStack: null,
+        processedReqIds: null,
+        reqIds: null
       });
-      return cloned;
+      if (!msg.state.dummyRevealed) {
+        nextState.dummyHand = null;
+        nextState.hands = null;
+      }
+      if (msg.state.phase !== 'done') {
+        nextState.showdownHands = null;
+      }
+      return Object.assign({}, msg, { state: nextState });
     }
     return msg;
   }
@@ -171,6 +190,8 @@
       }
       this.ws = ws;
       ws.onopen = () => {
+        if (this.closed) return;
+        if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
         this.heartbeatTimer = setInterval(() => {
           if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'HEARTBEAT' }));
         }, 15000);
@@ -348,7 +369,7 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }
