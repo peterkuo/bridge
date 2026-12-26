@@ -231,12 +231,11 @@
     // 5. RESPONDING TO PARTNER'S 1NT (no enemy interference)
     if (partnerOpened && partnerInfo.opened.code === '1N' && !myPrevBid && (!lastBid || C.teamOf(lastBid.seat) === myTeam)) {
       if (cfg.useConventions) {
-        if (counts[2] >= 5 && (counts[2] >= counts[3] || hcp >= 8)) {
-          if (counts[2] === 4 && hcp >= 8) { /* stayman below */ }
-          else { const r = tryCall('2D', 'bidReasonJacoby', { suit: '♥' }); if (r) return r; }
-        }
-        if (counts[3] >= 5) {
+        if (counts[3] >= 5 && counts[3] >= counts[2]) {
           const r = tryCall('2H', 'bidReasonJacoby', { suit: '♠' }); if (r) return r;
+        }
+        if (counts[2] >= 5) {
+          const r = tryCall('2D', 'bidReasonJacoby', { suit: '♥' }); if (r) return r;
         }
         if (hcp >= 8 && (counts[2] === 4 || counts[3] === 4)) {
           const r = tryCall('2C', 'bidReasonStayman', { hcp: rawHcp }); if (r) return r;

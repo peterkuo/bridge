@@ -201,17 +201,41 @@ try {
   await wait(180);
   assert.equal(await desk.client.eval(`window.BridgeApp.getState().phase`), 'play');
 
-  // Test Undo -> Forward liveness on puzzle p1-1nt-open
+  // Test Undo -> Forward liveness + zero-scroll bidding box on puzzle p1-1nt-open
   await desk.client.eval(`window.BridgeApp.loadPuzzle('p1-1nt-open')`);
   await wait(200);
-  const bidBoxShown = await desk.client.eval(`!document.getElementById('bidBoxPanel').hidden`);
-  assert.equal(bidBoxShown, true, 'Bidding box must show for South opening');
+  const bidBoxMetrics = await desk.client.eval(`(() => {
+    const panel = document.getElementById('bidBoxPanel');
+    const grid = document.getElementById('bidGrid');
+    const compassHidden = getComputedStyle(document.getElementById('trickCompass')).display === 'none';
+    const playHidden = getComputedStyle(document.getElementById('actionBtn')).display === 'none';
+    return {
+      shown: !panel.hidden,
+      noScroll: grid.scrollHeight <= grid.clientHeight + 2,
+      compassHidden,
+      playHidden
+    };
+  })()`);
+  assert.equal(bidBoxMetrics.shown, true, 'Bidding box must show for South opening');
+  assert.equal(bidBoxMetrics.noScroll, true, 'Bidding box must not have internal vertical scrollbar');
+  assert.equal(bidBoxMetrics.compassHidden, true, 'Trick compass must be hidden during auction');
+  assert.equal(bidBoxMetrics.playHidden, true, 'Play button must be hidden during auction');
   await desk.client.eval(`document.querySelector('#bidGrid .bid-cell-btn[data-call="1N"]').click()`);
   await wait(150);
   assert.equal(await desk.client.eval(`window.BridgeApp.getState().auctionLen >= 1`), true);
   await desk.client.eval(`document.getElementById('undoBtn').click()`);
   await wait(150);
   assert.equal(await desk.client.eval(`window.BridgeApp.getState().auctionLen`), 0);
+
+  // R099 two-tap reset confirmation guard
+  await desk.client.eval(`document.getElementById('resetScoreBtn').click()`);
+  await wait(60);
+  const armed = await desk.client.eval(`document.getElementById('resetScoreBtn').classList.contains('confirm-danger')`);
+  assert.equal(armed, true, 'First tap on Reset must arm confirmation');
+  await desk.client.eval(`document.getElementById('resetScoreBtn').click()`);
+  await wait(60);
+  const disarmed = await desk.client.eval(`!document.getElementById('resetScoreBtn').classList.contains('confirm-danger')`);
+  assert.equal(disarmed, true, 'Second tap on Reset must execute and disarm');
 
   // Button liveness: empty room code shows feedback Toast instead of silent return
   await desk.client.eval(`document.getElementById('modeBtn').click()`);
@@ -256,22 +280,30 @@ try {
   const selAfter = await mob.client.eval(`window.BridgeApp.getState().selectedCard`);
   assert.equal(selAfter, selBefore, 'Switching 4 mobile tabs must preserve selected card!');
 
-  // ---- 3. Dual-window same-browser P2P (SRA 13-card deal!) ----
+  // ---- 3. Dual-window + Spectator same-browser P2P (SRA deal + bid/undo sync + spectator state_sync!) ----
   const host = await openTab(url + '?lang=en');
   const guest = await openTab(url + '?lang=en');
+  const spec = await openTab(url + '?lang=en');
   watchErrors(host.client, 'p2p-host');
   watchErrors(guest.client, 'p2p-guest');
+  watchErrors(spec.client, 'p2p-spec');
   await wait(450);
   await host.client.eval(`window.BridgeApp.startLocalP2P({ isHost: true, roomCode: 'BR77', role: 'player' })`);
   await wait(700);
   await guest.client.eval(`window.BridgeApp.startLocalP2P({ isHost: false, roomCode: 'BR77', role: 'player' })`);
   await wait(700);
+  await spec.client.eval(`window.BridgeApp.startLocalP2P({ isHost: false, roomCode: 'BR77', role: 'spectator' })`);
+  await wait(700);
   const hs = await host.client.eval(`window.BridgeApp.getState()`);
   const gs = await guest.client.eval(`window.BridgeApp.getState()`);
+  const ss = await spec.client.eval(`window.BridgeApp.getState()`);
   assert.equal(hs.room, 'BR77');
   assert.equal(gs.room, 'BR77');
+  assert.equal(ss.room, 'BR77');
   assert.equal(hs.cryptoVerified, true, 'Host SRA proof must verify');
   assert.equal(gs.handCount, 13, 'Guest must receive 13 private cards');
+  assert.equal(ss.handCount, 0, 'Spectator must not see private hands');
+  assert.equal(ss.boardNo, hs.boardNo, 'Spectator must receive synced boardNo');
 
   // ---- 4. Standalone offline.html (file://) smoke ----
   const off = await openTab('file:///' + join(rootDir, 'offline.html').replaceAll('\\', '/'));
@@ -280,8 +312,8 @@ try {
   assert.equal(await off.client.eval(`document.querySelectorAll('#playerHand svg.pcard-svg').length`), 13);
 
   assert.equal(errors.length, 0, 'Browser errors:\n' + errors.join('\n'));
-  console.log(`PASS e2e-edge: desk=0px, mob-bid=${mOvBid}px, mob-dummy=${mOvDum}px, 4-tabs-sel=OK, liveness=OK, minibridge=OK, rubber=OK, qr=${qrCheck.w}x${qrCheck.h}, io=OK, p2p-sra=OK, offline-file=OK, errors=0`);
-  desk.client.close(); mob.client.close(); host.client.close(); guest.client.close(); off.client.close();
+  console.log(`PASS e2e-edge: desk=0px, mob-bid=${mOvBid}px, mob-dummy=${mOvDum}px, 4-tabs-sel=OK, liveness=OK, minibridge=OK, rubber=OK, qr=${qrCheck.w}x${qrCheck.h}, io=OK, p2p-sra+spec=OK, offline-file=OK, errors=0`);
+  desk.client.close(); mob.client.close(); host.client.close(); guest.client.close(); spec.client.close(); off.client.close();
 } catch (err) {
   console.error('FAIL e2e-edge:', err);
   process.exitCode = 1;

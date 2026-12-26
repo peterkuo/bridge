@@ -71,8 +71,13 @@
   let hintedCard = null;
   let evalEnabled = false;
   let evalCache = null;
+  let evalCacheKey = '';
   let aiTimer = null;
   let resultHiddenForReview = false;
+  let reviewTrickIdx = -1;
+  let resetConfirmArmed = false;
+  let resetConfirmTimer = null;
+  let pendingUndoReq = null;
   let activePuzzle = null;
   let rubberCarry = null;
   let declarerTakeover = false; // allows South human to play North AI's declarer hands if desired
@@ -118,6 +123,12 @@
     aiTimer = null;
     clearTimeout(toastTimer);
     toastTimer = null;
+    clearTimeout(resetConfirmTimer);
+    resetConfirmTimer = null;
+    resetConfirmArmed = false;
+    pendingUndoReq = null;
+    evalCache = null;
+    evalCacheKey = '';
     for (const timer of p2pReconnectTimers.values()) clearTimeout(timer);
     p2pReconnectTimers.clear();
     controllerEpoch += 1;
@@ -353,13 +364,21 @@
     redoStack = [];
   }
 
+  function hasRemoteHumanPeer() {
+    if (!p2p?.isHost) return false;
+    for (const meta of p2pPeers.values()) {
+      if (meta.role === 'player') return true;
+    }
+    return false;
+  }
+
   function performUndo() {
     if (mode === 'p2p' && p2pRole === 'spectator') {
       toast(t('notYourTurn'));
       return;
     }
     if (mode === 'p2p' && !p2p?.isHost) {
-      p2p?.sendTo(p2p.hostPeerId, { type: 'undo_req', reqId: nextReqId('undo') });
+      p2p?.sendTo(p2p.hostPeerId, { type: 'undo_req', fromSeat: p2pMySeat, reqId: nextReqId('undo') });
       toast(t('waitingFor', { name: seatDisplayName(0) }));
       return;
     }
@@ -367,7 +386,21 @@
       toast(t('nothingToUndo'));
       return;
     }
-    if (isPassAndPlay() || (mode === 'p2p' && countHumanSeats() >= 2)) {
+    if (mode === 'p2p' && hasRemoteHumanPeer()) {
+      const reqId = nextReqId('undo');
+      let targetSeat = 1;
+      for (const [pid, meta] of p2pPeers.entries()) {
+        if (meta.role === 'player') {
+          targetSeat = meta.seat;
+          p2p.sendTo(pid, { type: 'undo_req', fromSeat: p2pMySeat, reqId });
+          break;
+        }
+      }
+      pendingUndoReq = { reqId, awaitingRemote: true };
+      toast(t('waitingFor', { name: seatDisplayName(targetSeat) }));
+      return;
+    }
+    if (isPassAndPlay()) {
       openUndoConsent();
       return;
     }
@@ -394,7 +427,9 @@
     selectedCard = null;
     hintedCard = null;
     resultHiddenForReview = false;
+    reviewTrickIdx = -1;
     evalCache = null;
+    evalCacheKey = '';
     if (applied) {
       controllerEpoch += 1;
       actionSeq = prevSeq + 1;
@@ -441,16 +476,19 @@
     selectedCard = null;
     hintedCard = null;
     resultHiddenForReview = false;
+    reviewTrickIdx = -1;
     evalCache = null;
+    evalCacheKey = '';
     if (mode === 'p2p' && p2p?.isHost) syncP2PState();
     renderAll();
   }
 
-  function openUndoConsent() {
+  function openUndoConsent(requesterSeat) {
     const dlg = $('undoReqDialog');
-    const actor = seatDisplayName(getActiveViewerSeat() >= 0 ? getActiveViewerSeat() : 0);
+    const seatIdx = Number.isInteger(requesterSeat) && requesterSeat >= 0 ? requesterSeat : (getActiveViewerSeat() >= 0 ? getActiveViewerSeat() : 0);
+    const actor = seatDisplayName(seatIdx);
     $('undoReqDesc').textContent = t('undoRequestDesc', { name: actor });
-    dlg.showModal();
+    if (!dlg.open) dlg.showModal();
   }
 
   // ---- Start Round / Puzzle / P2P Deal ----
@@ -464,7 +502,9 @@
     selectedCard = null;
     hintedCard = null;
     resultHiddenForReview = false;
+    reviewTrickIdx = -1;
     evalCache = null;
+    evalCacheKey = '';
     declarerTakeover = false;
     lastRecordedResult = null;
     undoStack = [];
@@ -704,7 +744,7 @@
     hintedCard = null;
     evalCache = null;
 
-    // Opening lead just revealed dummy! In P2P, publish Dummy's 13 SRA decrypt key count notice.
+    // Opening lead just revealed dummy! In P2P, publish Dummy's 13 SRA decrypt key count & hand.
     if (wasDummyHidden && state.dummyRevealed) {
       p2pDummyKeysOpen = true;
       if (mode === 'p2p' && p2p?.isHost && p2pLastRoundObj) {
@@ -713,7 +753,13 @@
         const dSlots = p2pLastRoundObj.plan.hands[dPid];
         const pIdx = Number.isInteger(p2pMySeat) && p2pMySeat >= 0 ? p2pMySeat : 0;
         const bundle = C.releaseDummyKeyBundle(p2pLastRoundObj.participants[pIdx] || p2pLastRoundObj.participants[0], dSlots);
-        p2p.broadcast({ type: 'dummy_revealed', dummySeat: dSeat, slots: dSlots, keysSampleCount: Object.keys(bundle.keys).length });
+        p2p.broadcast({
+          type: 'dummy_revealed',
+          dummySeat: dSeat,
+          dummyHand: state.hands[dSeat].slice(),
+          slots: dSlots,
+          keysSampleCount: Object.keys(bundle.keys).length
+        });
       }
     }
 
@@ -741,8 +787,18 @@
     }
     const bucketKey = mode === 'solo' ? 'statsSolo' : 'statsMulti';
     const bucket = prefs[bucketKey];
-    const nsDelta = state.result.nsDelta;
-    const ewDelta = state.result.ewDelta;
+    let nsDelta = state.result.nsDelta;
+    let ewDelta = state.result.ewDelta;
+    if (state.rules.scoring === 'rubber' && state.rubberState?.rubberOver && state.rubberState.rubberBonus) {
+      const bonus = state.rubberState.rubberBonus;
+      if (state.rubberState.rubberWinner === 0) {
+        nsDelta += bonus;
+        ewDelta -= bonus;
+      } else if (state.rubberState.rubberWinner === 1) {
+        ewDelta += bonus;
+        nsDelta -= bonus;
+      }
+    }
     const nsWin = nsDelta > 0 ? 1 : 0;
     const ewWin = ewDelta > 0 ? 1 : 0;
     bucket.boards += 1;
@@ -954,12 +1010,30 @@
       }
     }
 
-    // Trick compass cards
-    const curWin = state.currentTrick.length ? C.trickWinner(state.currentTrick, state.contract?.trumpSuit ?? -1) : -1;
+    // Trick compass cards (supports post-board trick-by-trick Review!)
+    const inReview = state.phase === 'done' && resultHiddenForReview && state.tricks.length > 0;
+    const reviewBar = $('reviewBar');
+    let shownTrick = state.currentTrick;
+    let shownWinner = state.currentTrick.length ? C.trickWinner(state.currentTrick, state.contract?.trumpSuit ?? -1) : -1;
+    let highlightWinner = state.currentTrick.length === 4;
+    if (inReview) {
+      const idx = Math.max(0, Math.min(state.tricks.length - 1, reviewTrickIdx < 0 ? state.tricks.length - 1 : reviewTrickIdx));
+      reviewTrickIdx = idx;
+      const tr = state.tricks[idx];
+      shownTrick = tr.plays;
+      shownWinner = tr.winner;
+      highlightWinner = true;
+      reviewBar.hidden = false;
+      $('reviewLabel').textContent = t('reviewTrick', { cur: idx + 1, tot: state.tricks.length });
+      $('reviewPrevBtn').disabled = idx <= 0;
+      $('reviewNextBtn').disabled = idx >= state.tricks.length - 1;
+    } else if (reviewBar) {
+      reviewBar.hidden = true;
+    }
     for (let s = 0; s < 4; s++) {
       const slot = $('trickSlot' + s);
-      const hit = state.currentTrick.find(p => p.seat === s);
-      slot.classList.toggle('winner', Boolean(hit && s === curWin && state.currentTrick.length === 4));
+      const hit = shownTrick.find(p => p.seat === s);
+      slot.classList.toggle('winner', Boolean(hit && s === shownWinner && highlightWinner));
       slot.innerHTML = hit ? PC.renderCardSVG(hit.card, { fourColor: Boolean(prefs.fourColor) }) : '';
     }
 
@@ -992,8 +1066,14 @@
 
     let recCall = null;
     if (evalEnabled && evalAllowedNow()) {
-      const vs = C.buildVisibleState(state, state.turnSeat);
-      const ev = AI.evaluate(vs, { opponentLevel: prefs.level });
+      const key = getEvalCacheKey(state.turnSeat);
+      let ev = (evalCache && evalCacheKey === key) ? evalCache : null;
+      if (!ev) {
+        const vs = C.buildVisibleState(state, state.turnSeat);
+        ev = AI.evaluate(vs, { opponentLevel: prefs.level });
+        evalCache = ev;
+        evalCacheKey = key;
+      }
       recCall = ev.recommendedCall;
       $('bidRecPill').hidden = false;
       $('bidRecPill').textContent = t('evalRecCall', { c: C.formatCall(recCall) });
@@ -1177,6 +1257,20 @@
     ol.innerHTML = moveLogItems.map(line => `<li>${escapeHtml(line)}</li>`).join('');
   }
 
+  function getEvalCacheKey(evalViewer) {
+    return [
+      state?.phase,
+      state?.boardNo,
+      state?.seq || 0,
+      state?.turnSeat,
+      evalViewer,
+      state?.auction?.length || 0,
+      state?.tricks?.length || 0,
+      state?.currentTrick?.length || 0,
+      prefs.level
+    ].join('|');
+  }
+
   function renderEval() {
     const allowed = evalAllowedNow();
     const pill = $('evalStatusTag');
@@ -1210,10 +1304,15 @@
     const viewer = getActiveViewerSeat();
     const takeoverDeclarer = mode === 'solo' && declarerTakeover && state.phase === 'play' && state.contract && state.turnSeat === state.contract.declarer;
     const evalViewer = takeoverDeclarer ? state.turnSeat : (viewer >= 0 ? viewer : state.turnSeat);
-    const vs = C.buildVisibleState(state, evalViewer);
+    const cacheKey = getEvalCacheKey(evalViewer);
     if (state.phase === 'auction' && canHumanActNow()) {
-      const ev = AI.evaluate(vs, { opponentLevel: prefs.level });
-      evalCache = ev;
+      let ev = (evalCache && evalCacheKey === cacheKey) ? evalCache : null;
+      if (!ev) {
+        const vs = C.buildVisibleState(state, evalViewer);
+        ev = AI.evaluate(vs, { opponentLevel: prefs.level });
+        evalCache = ev;
+        evalCacheKey = cacheKey;
+      }
       const reasonText = t(ev.reasonKey, ev.reasonArgs);
       body.innerHTML = `
         <div class="eval-hero">
@@ -1229,9 +1328,14 @@
       mBar.hidden = false;
       mBar.textContent = `${t('evalRecCall', { c: C.formatCall(ev.recommendedCall) })} · ${ev.hcp} HCP`;
     } else if (state.phase === 'play' && canHumanActNow()) {
-      const ev = AI.evaluate(vs, { opponentLevel: prefs.level });
-      evalCache = ev;
-      hintedCard = ev.bestCard;
+      let ev = (evalCache && evalCacheKey === cacheKey) ? evalCache : null;
+      if (!ev) {
+        const vs = C.buildVisibleState(state, evalViewer);
+        ev = AI.evaluate(vs, { opponentLevel: prefs.level });
+        evalCache = ev;
+        evalCacheKey = cacheKey;
+        if (selectedCard === null) hintedCard = ev.bestCard;
+      }
       const pctLabel = ev.isDeclarerSide ? 'evalMakePct' : 'evalDefPct';
       body.innerHTML = ev.candidates.map((cand, i) => `
         <div class="eval-row ${i === 0 ? 'top' : ''}">
@@ -1285,9 +1389,16 @@
       rc.hidden = true;
     }
 
+    let dispNs = res.nsDelta;
+    let dispEw = res.ewDelta;
+    if (isRubOver && state.rubberState.rubberBonus) {
+      const bonus = state.rubberState.rubberBonus;
+      if (state.rubberState.rubberWinner === 0) { dispNs += bonus; dispEw -= bonus; }
+      else if (state.rubberState.rubberWinner === 1) { dispEw += bonus; dispNs -= bonus; }
+    }
     $('resultScores').innerHTML = `
-      <div class="rs-box"><span>${t('teamNS')}</span><strong>${res.nsDelta > 0 ? '+' + res.nsDelta : res.nsDelta}</strong></div>
-      <div class="rs-box"><span>${t('teamEW')}</span><strong>${res.ewDelta > 0 ? '+' + res.ewDelta : res.ewDelta}</strong></div>`;
+      <div class="rs-box"><span>${t('teamNS')}</span><strong>${dispNs > 0 ? '+' + dispNs : dispNs}</strong></div>
+      <div class="rs-box"><span>${t('teamEW')}</span><strong>${dispEw > 0 ? '+' + dispEw : dispEw}</strong></div>`;
     const srcHands = state.showdownHands || state.initialHands || [[], [], [], []];
     $('showdownDetails').innerHTML = [0, 1, 2, 3].map(s => {
       const cards = srcHands[s] || [];
@@ -1300,6 +1411,8 @@
 
   function renderAll() {
     if (!state) return;
+    const feltEl = document.querySelector('.table-felt');
+    if (feltEl) feltEl.dataset.phase = state.phase || 'auction';
     renderTopMeta();
     renderSeats();
     renderBiddingBox();
@@ -1589,7 +1702,18 @@
         if (state?.phase !== 'play' || getActingControllerSeat() !== peerMeta.seat) return;
         submitCard(msg.card, true, { reqId: msg.reqId, seq: msg.seq, controllerEpoch: msg.controllerEpoch });
       } else if (msg.type === 'undo_req') {
-        if (undoStack.length) openUndoConsent();
+        if (!undoStack.length) {
+          p2p.sendTo(fromPeer, { type: 'undo_res', accepted: false, reqId: msg.reqId });
+          return;
+        }
+        pendingUndoReq = { fromPeer, fromSeat: peerMeta.seat, reqId: msg.reqId };
+        openUndoConsent(peerMeta.seat);
+      } else if (msg.type === 'undo_res') {
+        if (pendingUndoReq && pendingUndoReq.awaitingRemote) {
+          pendingUndoReq = null;
+          if (msg.accepted) executeUndoNow();
+          else toast(t('undoDeclined'));
+        }
       }
       return;
     }
@@ -1609,11 +1733,23 @@
       selectedCard = null;
       hintedCard = null;
       evalCache = null;
+      evalCacheKey = '';
       if (!wasDone && state.phase === 'done' && state.result) recordBoardResult();
       renderAll();
     } else if (msg.type === 'dummy_revealed') {
       p2pDummyKeysOpen = true;
+      if (state && Number.isInteger(msg.dummySeat) && Array.isArray(msg.dummyHand)) {
+        state.dummyRevealed = true;
+        if (!state.hands[msg.dummySeat]?.length) state.hands[msg.dummySeat] = msg.dummyHand.slice();
+      }
+      toast(t('dummyKeyVerified'));
       renderAll();
+    } else if (msg.type === 'undo_req' && p2pRole === 'player') {
+      pendingUndoReq = { fromHost: true, fromSeat: Number.isInteger(msg.fromSeat) ? msg.fromSeat : 0, reqId: msg.reqId };
+      openUndoConsent(pendingUndoReq.fromSeat);
+    } else if (msg.type === 'undo_res') {
+      if (msg.accepted) toast(t('undoAccepted'));
+      else toast(t('undoDeclined'));
     }
   }
 
@@ -1638,7 +1774,21 @@
     $('help').onclick = () => $('helpDialog').showModal();
     $('shareBtn').onclick = openShareDialog;
     $('resultShareBtn').onclick = openShareDialog;
-    $('resultReplayBtn').onclick = () => { resultHiddenForReview = true; renderResultOverlay(); renderHandAndActions(); };
+    $('resultReplayBtn').onclick = () => {
+      resultHiddenForReview = true;
+      reviewTrickIdx = Math.max(0, (state?.tricks?.length || 1) - 1);
+      renderAll();
+    };
+    $('reviewPrevBtn').onclick = () => {
+      if (reviewTrickIdx > 0) { reviewTrickIdx -= 1; renderSeats(); }
+    };
+    $('reviewNextBtn').onclick = () => {
+      if (state && reviewTrickIdx < state.tricks.length - 1) { reviewTrickIdx += 1; renderSeats(); }
+    };
+    $('reviewResultBtn').onclick = () => {
+      resultHiddenForReview = false;
+      renderAll();
+    };
     $('resultNextBtn').onclick = () => {
       if (mode === 'p2p') {
         if (p2p?.isHost) dealP2PRound();
@@ -1671,8 +1821,32 @@
     $('undoBtn').onclick = performUndo;
     $('mqUndoBtn').onclick = performUndo;
     $('redoBtn').onclick = performForward;
-    $('undoAcceptBtn').onclick = () => { $('undoReqDialog').close(); executeUndoNow(); };
-    $('undoDeclineBtn').onclick = () => { $('undoReqDialog').close(); toast(t('undoDeclined')); };
+    $('undoAcceptBtn').onclick = () => {
+      $('undoReqDialog').close();
+      const req = pendingUndoReq;
+      pendingUndoReq = null;
+      if (mode === 'p2p' && !p2p?.isHost && req?.fromHost) {
+        p2p.sendTo(p2p.hostPeerId, { type: 'undo_res', accepted: true, reqId: req.reqId });
+        return;
+      }
+      executeUndoNow();
+      if (mode === 'p2p' && p2p?.isHost && req?.fromPeer) {
+        p2p.sendTo(req.fromPeer, { type: 'undo_res', accepted: true, reqId: req.reqId });
+      }
+    };
+    $('undoDeclineBtn').onclick = () => {
+      $('undoReqDialog').close();
+      const req = pendingUndoReq;
+      pendingUndoReq = null;
+      if (mode === 'p2p' && !p2p?.isHost && req?.fromHost) {
+        p2p.sendTo(p2p.hostPeerId, { type: 'undo_res', accepted: false, reqId: req.reqId });
+        return;
+      }
+      if (mode === 'p2p' && p2p?.isHost && req?.fromPeer) {
+        p2p.sendTo(req.fromPeer, { type: 'undo_res', accepted: false, reqId: req.reqId });
+      }
+      toast(t('undoDeclined'));
+    };
     $('sortBtn').onclick = () => { sortMode = sortMode === 'suit' ? 'rank' : 'suit'; renderHandAndActions(); };
     $('clearSelBtn').onclick = () => { selectedCard = null; renderAll(); };
     $('hintBtn').onclick = () => {
@@ -1725,8 +1899,28 @@
       renderAll();
     };
 
-    // Score reset
+    // Score reset (R099 two-tap confirmation to prevent accidental wipe)
+    const disarmResetBtn = () => {
+      clearTimeout(resetConfirmTimer);
+      resetConfirmTimer = null;
+      resetConfirmArmed = false;
+      const btn = $('resetScoreBtn');
+      if (btn) {
+        btn.textContent = t('resetScores');
+        btn.classList.remove('confirm-danger');
+      }
+    };
     $('resetScoreBtn').onclick = () => {
+      const btn = $('resetScoreBtn');
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        btn.textContent = t('confirmReset');
+        btn.classList.add('confirm-danger');
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(disarmResetBtn, 4000);
+        return;
+      }
+      disarmResetBtn();
       const target = mode === 'solo' ? prefs.statsSolo : prefs.statsMulti;
       target.boards = 0; target.nsWins = 0; target.ewWins = 0; target.nsTotal = 0; target.ewTotal = 0;
       savePrefs();
@@ -1892,12 +2086,40 @@
 
     // Puzzles
     $('puzzleBtn').onclick = openPuzzleDialog;
+    if ($('modePuzzleBtn')) {
+      $('modePuzzleBtn').onclick = () => {
+        $('modeDialog').close();
+        openPuzzleDialog();
+      };
+    }
 
     // Share actions
     $('shareCopyLinkBtn').onclick = async () => {
       try { await navigator.clipboard.writeText($('shareUrlInput').value); toast(t('copied')); }
       catch { $('shareUrlInput').select(); toast(t('copied')); }
     };
+    if ($('shareCopySummaryBtn')) {
+      $('shareCopySummaryBtn').onclick = async () => {
+        const shareUrl = $('shareUrlInput').value;
+        const ct = state?.contract && !state.contract.passedOut
+          ? C.formatContract(state.contract, C.isTeamVul(state.vul, state.contract.declaringTeam))
+          : (state?.contract?.passedOut ? t('passedOut') : t('contractNone'));
+        const tricksTxt = `NS ${state?.tricksWon?.[0] ?? 0} : EW ${state?.tricksWon?.[1] ?? 0}`;
+        let scoreLine = '';
+        if (state?.phase === 'done' && state.result && !state.result.passedOut) {
+          let ns = state.result.nsDelta;
+          let ew = state.result.ewDelta;
+          if (state.rules.scoring === 'rubber' && state.rubberState?.rubberOver && state.rubberState.rubberBonus) {
+            if (state.rubberState.rubberWinner === 0) { ns += state.rubberState.rubberBonus; ew -= state.rubberState.rubberBonus; }
+            else if (state.rubberState.rubberWinner === 1) { ew += state.rubberState.rubberBonus; ns -= state.rubberState.rubberBonus; }
+          }
+          scoreLine = ` · NS ${ns >= 0 ? '+' + ns : ns} / EW ${ew >= 0 ? '+' + ew : ew}`;
+        }
+        const summary = `${t('appTitle')} · ${t('boardLabel', { n: state?.boardNo || 1 })} · ${ct} (${tricksTxt})${scoreLine}\n${shareUrl}`;
+        try { await navigator.clipboard.writeText(summary); toast(t('copied')); }
+        catch { toast(t('copied')); }
+      };
+    }
     $('shareCopyRecordBtn').onclick = async () => {
       const rec = C.serializeRecord(state);
       try { await navigator.clipboard.writeText(rec); toast(t('copied')); }

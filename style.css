@@ -265,14 +265,35 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
   margin: 2px 0;
 }
 
-/* Bidding Box (1C..7NT + P/X/XX) */
+.table-felt[data-phase="auction"] #trickCompass,
+.table-felt[data-phase="minibridge_select"] #trickCompass,
+.table-felt[data-phase="auction"] #centerMeta,
+.table-felt[data-phase="minibridge_select"] #centerMeta,
+.table-felt[data-phase="auction"] #actionBtn,
+.table-felt[data-phase="auction"] #clearSelBtn,
+.table-felt[data-phase="minibridge_select"] #actionBtn,
+.table-felt[data-phase="minibridge_select"] #clearSelBtn {
+  display: none;
+}
+
+.review-bar {
+  display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center;
+  padding: 3px 8px; border-radius: 999px;
+  background: var(--felt-chip); border: 1px solid var(--felt-border);
+}
+.review-label { font-size: 0.74rem; font-weight: 700; color: var(--felt-ink); font-variant-numeric: tabular-nums; }
+.mini-btn.primary-mini { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.mini-btn.confirm-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+.section-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* Bidding Box (1C..7NT + P/X/XX — full height, zero inner scroll) */
 .bid-box-panel {
   background: rgba(251, 249, 244, 0.96);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 6px 8px;
-  margin: 3px 0;
+  margin: 2px 0;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
   flex-shrink: 0;
 }
@@ -284,12 +305,11 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
 }
 .bid-matrix {
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px;
-  max-height: 152px; overflow-y: auto;
 }
 .bid-cell-btn {
-  min-width: 0; height: 28px; padding: 0 2px;
+  min-width: 0; height: 32px; padding: 0 2px;
   border: 1px solid var(--line); border-radius: 6px;
-  background: var(--surface); font-size: 0.76rem; font-weight: 700;
+  background: var(--surface); font-size: 0.80rem; font-weight: 700;
   cursor: pointer; white-space: nowrap;
 }
 .bid-cell-btn.suit-0 { color: #1f7a4c; }
@@ -302,12 +322,12 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
 .bid-cell-btn:disabled { opacity: 0.28; cursor: not-allowed; }
 .bid-special-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 5px; margin-top: 5px; }
 .call-btn {
-  height: 34px; border-radius: 7px; font-weight: 800; font-size: 0.80rem;
+  height: 38px; border-radius: 7px; font-weight: 800; font-size: 0.82rem;
   border: 1px solid transparent; cursor: pointer; min-width: 0;
 }
-.call-pass { background: #2f7a53; color: #fff; }
-.call-dbl { background: #b83227; color: #fff; }
-.call-rdbl { background: #255a8f; color: #fff; }
+.call-pass { background: #386950; color: #fbf9f4; }
+.call-dbl { background: #a84438; color: #fbf9f4; }
+.call-rdbl { background: #345c82; color: #fbf9f4; }
 .call-btn.rec { box-shadow: 0 0 0 2px #f0c969; }
 .call-btn:disabled { opacity: 0.32; cursor: not-allowed; }
 .mini-sub { margin: 2px 0 6px; font-size: 0.76rem; color: var(--muted); }
@@ -631,22 +651,22 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
   .side-dummy { max-width: 68px; }
   .side-dummy .dummy-card-btn { width: 21px; height: 30px; }
 
-  .bid-box-panel { padding: 4px 5px; }
-  .bid-matrix { max-height: 124px; gap: 2px; }
-  .bid-cell-btn { height: 24px; font-size: 0.68rem; }
-  .call-btn { height: 30px; font-size: 0.74rem; }
+  .bid-box-panel { padding: 5px 6px; }
+  .bid-matrix { gap: 3px; }
+  .bid-cell-btn { height: 30px; font-size: 0.74rem; }
+  .call-btn { height: 40px; min-height: 40px; font-size: 0.80rem; }
 
-  .player-hand { min-height: 66px; padding: 8px 2px 2px; }
+  .player-hand { min-height: 66px; padding: 6px 2px 2px; }
   .card-btn { width: 46px; height: 66px; flex: 0 1 46px; min-width: 22px; margin-left: -21px; }
-  .hand-actions { gap: 4px; }
-  .act-btn { height: 32px; min-height: 32px; padding: 0 8px; font-size: 0.75rem; }
+  .hand-actions { gap: 5px; }
+  .act-btn { height: 38px; min-height: 38px; padding: 0 10px; font-size: 0.78rem; }
 
   .mobile-quick-strip {
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 2px;
   }
   .mq-btn {
-    height: 30px; min-width: 0; border-radius: 7px; border: 1px solid var(--felt-border);
-    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.70rem; font-weight: 700;
+    height: 36px; min-height: 36px; min-width: 0; border-radius: 7px; border: 1px solid var(--felt-border);
+    background: var(--felt-chip); color: var(--felt-ink); font-size: 0.72rem; font-weight: 700;
     cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px;
   }
 
@@ -656,7 +676,7 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
     padding: 3px 4px; gap: 4px; flex-shrink: 0;
   }
   .tab-btn {
-    height: 38px; min-width: 0; border: 0; border-radius: 8px;
+    height: var(--tap-min); min-height: var(--tap-min); min-width: 0; border: 0; border-radius: 8px;
     background: transparent; color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer;
   }
   .tab-btn.active { background: var(--accent); color: var(--accent-ink); }
