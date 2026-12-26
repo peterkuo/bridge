@@ -57,12 +57,18 @@ const _baseEn = {
   "resetScores": "Reset",
   "scoreSolo": "Solo record (saved locally)",
   "scoreMulti": "Multiplayer record (saved locally)",
-  "teamNS": "NS (You)",
+  "teamNS": "NS (South · You)",
   "teamEW": "EW (Opp)",
+  "teamNSBase": "NS",
+  "teamEWBase": "EW",
+  "teamSelf": "{team} ({seat} · You)",
+  "teamOpp": "{team} (Opp)",
   "seat0": "South",
   "seat1": "West",
   "seat2": "North",
   "seat3": "East",
+  "seatYou": "{seat} (You)",
+  "youShort": "You",
   "roleHuman": "Human",
   "roleAI": "AI",
   "roleSpec": "Spec",
@@ -327,8 +333,11 @@ const _overrides = {
     "reviewReplay": "復盤", "viewResult": "看結算", "modeMenu": "☰ 模式",
     "scoreboard": "計分板", "resetScores": "歸零",
     "scoreSolo": "單人戰績（本機保存）", "scoreMulti": "多人戰績（本機保存）",
-    "teamNS": "南北 (我方)", "teamEW": "東西 (敵方)",
+    "teamNS": "南北（南家·你）", "teamEW": "東西（敵方）",
+    "teamNSBase": "南北", "teamEWBase": "東西",
+    "teamSelf": "{team}（{seat}·你）", "teamOpp": "{team}（敵方）",
     "seat0": "南家", "seat1": "西家", "seat2": "北家", "seat3": "東家",
+    "seatYou": "{seat}（你）", "youShort": "你",
     "roleHuman": "真人", "roleAI": "電腦", "roleSpec": "觀戰", "roleDeclarer": "莊家", "roleDummy": "明手",
     "boardLabel": "第 {n} 副", "dealerLabel": "發牌 {s}",
     "vulNone": "雙無身價", "vulNS": "南北有身價", "vulEW": "東西有身價", "vulBoth": "雙有身價",
@@ -470,8 +479,11 @@ const _overrides = {
     "reviewReplay": "复盘", "viewResult": "看结算", "modeMenu": "☰ 模式",
     "scoreboard": "计分板", "resetScores": "归零",
     "scoreSolo": "单人战绩（本地保存）", "scoreMulti": "多人战绩（本地保存）",
-    "teamNS": "南北 (我方)", "teamEW": "东西 (敌方)",
+    "teamNS": "南北（南家·你）", "teamEW": "东西（敌方）",
+    "teamNSBase": "南北", "teamEWBase": "东西",
+    "teamSelf": "{team}（{seat}·你）", "teamOpp": "{team}（敌方）",
     "seat0": "南家", "seat1": "西家", "seat2": "北家", "seat3": "东家",
+    "seatYou": "{seat}（你）", "youShort": "你",
     "roleHuman": "真人", "roleAI": "电脑", "roleSpec": "观战", "roleDeclarer": "庄家", "roleDummy": "明手",
     "boardLabel": "第 {n} 副", "dealerLabel": "发牌 {s}",
     "vulNone": "双无身价", "vulNS": "南北有身价", "vulEW": "东西有身价", "vulBoth": "双有身价",
@@ -511,7 +523,7 @@ const _overrides = {
     "share": "共有", "play": "出す", "hint": "ヒント", "undo": "↶ 待った", "forward": "↷ 進む", "evalBtn": "◎ 評価",
     "newRound": "↺ 新局", "modeMenu": "☰ モード", "scoreboard": "スコア", "resetScores": "リセット",
     "tabTable": "卓", "tabTracker": "記牌", "tabRecord": "記録", "tabEval": "評価",
-    "teamNS": "NS (自分)", "teamEW": "EW (相手)", "seat0": "南", "seat1": "西", "seat2": "北", "seat3": "東",
+    "teamNS": "NS（南・あなた）", "teamEW": "EW（相手）", "teamNSBase": "NS", "teamEWBase": "EW", "teamSelf": "{team}（{seat}・あなた）", "teamOpp": "{team}（相手）", "seat0": "南", "seat1": "西", "seat2": "北", "seat3": "東", "seatYou": "{seat}（あなた）", "youShort": "あなた",
     "biddingBoxTitle": "ビディングボックス", "puzzles": "問題集", "recordIO": "保存/読込",
     "presetDuplicate": "デュプリケート", "presetMini": "ミニブリッジ", "presetRubber": "ラバー",
     "accept": "承認", "decline": "拒否", "cancel": "キャンセル", "applyStart": "適用して開始"
@@ -529,7 +541,7 @@ const _overrides = {
     "share": "공유", "play": "내기", "hint": "힌트", "undo": "↶ 무르기", "forward": "↷ 앞으로", "evalBtn": "◎ 평가",
     "newRound": "↺ 새 판", "modeMenu": "☰ 모드", "scoreboard": "점수판", "resetScores": "초기화",
     "tabTable": "테이블", "tabTracker": "기록표", "tabRecord": "기보", "tabEval": "평가",
-    "seat0": "남", "seat1": "서", "seat2": "북", "seat3": "동",
+    "teamNS": "NS (남 · 나)", "teamEW": "EW (상대)", "teamNSBase": "NS", "teamEWBase": "EW", "teamSelf": "{team} ({seat} · 나)", "teamOpp": "{team} (상대)", "seat0": "남", "seat1": "서", "seat2": "북", "seat3": "동", "seatYou": "{seat} (나)", "youShort": "나",
     "accept": "수락", "decline": "거절", "cancel": "취소", "applyStart": "적용 및 시작"
   },
   "es": {
@@ -545,7 +557,7 @@ const _overrides = {
     "share": "Compartir", "play": "Jugar", "hint": "Pista", "undo": "↶ Deshacer", "forward": "↷ Avanzar", "evalBtn": "◎ Eval",
     "newRound": "↺ Nueva", "modeMenu": "☰ Modo", "scoreboard": "Marcador",
     "tabTable": "Mesa", "tabTracker": "Registro", "tabRecord": "Historial", "tabEval": "Eval",
-    "seat0": "Sur", "seat1": "Oeste", "seat2": "Norte", "seat3": "Este"
+    "teamNS": "NS (Sur · Tú)", "teamEW": "EO (Rival)", "teamNSBase": "NS", "teamEWBase": "EO", "teamSelf": "{team} ({seat} · Tú)", "teamOpp": "{team} (Rival)", "seat0": "Sur", "seat1": "Oeste", "seat2": "Norte", "seat3": "Este", "seatYou": "{seat} (Tú)", "youShort": "Tú"
   },
   "pt": {
     "name": "Português", "appTitle": "Bridge Contratual",
@@ -560,7 +572,7 @@ const _overrides = {
     "share": "Compartilhar", "play": "Jogar", "hint": "Dica", "undo": "↶ Desfazer", "forward": "↷ Avançar", "evalBtn": "◎ Eval",
     "newRound": "↺ Nova", "modeMenu": "☰ Modo", "scoreboard": "Placar",
     "tabTable": "Mesa", "tabTracker": "Contagem", "tabRecord": "Registro", "tabEval": "Eval",
-    "seat0": "Sul", "seat1": "Oeste", "seat2": "Norte", "seat3": "Leste"
+    "teamNS": "NS (Sul · Você)", "teamEW": "OL (Rival)", "teamNSBase": "NS", "teamEWBase": "OL", "teamSelf": "{team} ({seat} · Você)", "teamOpp": "{team} (Rival)", "seat0": "Sul", "seat1": "Oeste", "seat2": "Norte", "seat3": "Leste", "seatYou": "{seat} (Você)", "youShort": "Você"
   },
   "fr": {
     "name": "Français", "appTitle": "Bridge Contrat",
@@ -575,7 +587,7 @@ const _overrides = {
     "share": "Partager", "play": "Jouer", "hint": "Indice", "undo": "↶ Annuler", "forward": "↷ Avancer", "evalBtn": "◎ Éval",
     "newRound": "↺ Nouvelle", "modeMenu": "☰ Mode", "scoreboard": "Score",
     "tabTable": "Table", "tabTracker": "Suivi", "tabRecord": "Historique", "tabEval": "Éval",
-    "seat0": "Sud", "seat1": "Ouest", "seat2": "Nord", "seat3": "Est"
+    "teamNS": "NS (Sud · Vous)", "teamEW": "EO (Adv.)", "teamNSBase": "NS", "teamEWBase": "EO", "teamSelf": "{team} ({seat} · Vous)", "teamOpp": "{team} (Adv.)", "seat0": "Sud", "seat1": "Ouest", "seat2": "Nord", "seat3": "Est", "seatYou": "{seat} (Vous)", "youShort": "Vous"
   },
   "de": {
     "name": "Deutsch", "appTitle": "Kontrakt-Bridge",
@@ -590,7 +602,7 @@ const _overrides = {
     "share": "Teilen", "play": "Spielen", "hint": "Tipp", "undo": "↶ Zurück", "forward": "↷ Vor", "evalBtn": "◎ Eval",
     "newRound": "↺ Neu", "modeMenu": "☰ Modus", "scoreboard": "Punktestand",
     "tabTable": "Tisch", "tabTracker": "Karten", "tabRecord": "Verlauf", "tabEval": "Eval",
-    "seat0": "Süd", "seat1": "West", "seat2": "Nord", "seat3": "Ost"
+    "teamNS": "NS (Süd · Du)", "teamEW": "OW (Gegner)", "teamNSBase": "NS", "teamEWBase": "OW", "teamSelf": "{team} ({seat} · Du)", "teamOpp": "{team} (Gegner)", "seat0": "Süd", "seat1": "West", "seat2": "Nord", "seat3": "Ost", "seatYou": "{seat} (Du)", "youShort": "Du"
   },
   "it": {
     "name": "Italiano", "appTitle": "Bridge a Contratto",
@@ -603,7 +615,7 @@ const _overrides = {
     "moreApps": "Scopri altre app di TaiOne ↗",
     "share": "Condividi", "play": "Gioca", "hint": "Suggerimento", "undo": "↶ Annulla", "forward": "↷ Avanti",
     "tabTable": "Tavolo", "tabTracker": "Carte", "tabRecord": "Storico", "tabEval": "Eval",
-    "seat0": "Sud", "seat1": "Ovest", "seat2": "Nord", "seat3": "Est"
+    "teamNS": "NS (Sud · Tu)", "teamEW": "OE (Avv.)", "teamNSBase": "NS", "teamEWBase": "OE", "teamSelf": "{team} ({seat} · Tu)", "teamOpp": "{team} (Avv.)", "seat0": "Sud", "seat1": "Ovest", "seat2": "Nord", "seat3": "Est", "seatYou": "{seat} (Tu)", "youShort": "Tu"
   },
   "ru": {
     "name": "Русский", "appTitle": "Контрактный бридж",
@@ -616,7 +628,7 @@ const _overrides = {
     "moreApps": "Другие приложения TaiOne ↗",
     "share": "Поделиться", "play": "Ход", "hint": "Подсказка", "undo": "↶ Отмена", "forward": "↷ Вперёд",
     "tabTable": "Стол", "tabTracker": "Карты", "tabRecord": "Запись", "tabEval": "Оценка",
-    "seat0": "Юг", "seat1": "Запад", "seat2": "Север", "seat3": "Восток"
+    "teamNS": "СЮ (Юг · Вы)", "teamEW": "ЗВ (Сопер.)", "teamNSBase": "СЮ", "teamEWBase": "ЗВ", "teamSelf": "{team} ({seat} · Вы)", "teamOpp": "{team} (Сопер.)", "seat0": "Юг", "seat1": "Запад", "seat2": "Север", "seat3": "Восток", "seatYou": "{seat} (Вы)", "youShort": "Вы"
   },
   "tr": {
     "name": "Türkçe", "appTitle": "Kontrat Briç",
@@ -629,7 +641,7 @@ const _overrides = {
     "moreApps": "TaiOne'ın diğer uygulamaları ↗",
     "share": "Paylaş", "play": "Oyna", "hint": "İpucu", "undo": "↶ Geri", "forward": "↷ İleri",
     "tabTable": "Masa", "tabTracker": "Kartlar", "tabRecord": "Kayıt", "tabEval": "Değer.",
-    "seat0": "Güney", "seat1": "Batı", "seat2": "Kuzey", "seat3": "Doğu"
+    "teamNS": "KG (Güney · Sen)", "teamEW": "DB (Rakip)", "teamNSBase": "KG", "teamEWBase": "DB", "teamSelf": "{team} ({seat} · Sen)", "teamOpp": "{team} (Rakip)", "seat0": "Güney", "seat1": "Batı", "seat2": "Kuzey", "seat3": "Doğu", "seatYou": "{seat} (Sen)", "youShort": "Sen"
   },
   "ar": {
     "name": "العربية", "appTitle": "جسر العقد (بريدج)",
@@ -642,7 +654,7 @@ const _overrides = {
     "moreApps": "تطبيقات أخرى من TaiOne ↗",
     "share": "مشاركة", "play": "لعب", "hint": "تلميح", "undo": "↶ تراجع", "forward": "↷ تقدم",
     "tabTable": "الطاولة", "tabTracker": "العداد", "tabRecord": "السجل", "tabEval": "التقييم",
-    "seat0": "جنوب", "seat1": "غرب", "seat2": "شمال", "seat3": "شرق"
+    "teamNS": "شمال-جنوب (جنوب · أنت)", "teamEW": "شرق-غرب (الخصم)", "teamNSBase": "شمال-جنوب", "teamEWBase": "شرق-غرب", "teamSelf": "{team} ({seat} · أنت)", "teamOpp": "{team} (الخصم)", "seat0": "جنوب", "seat1": "غرب", "seat2": "شمال", "seat3": "شرق", "seatYou": "{seat} (أنت)", "youShort": "أنت"
   },
   "hi": {
     "name": "हिन्दी", "appTitle": "कॉन्ट्रैक्ट ब्रिज",
@@ -654,7 +666,8 @@ const _overrides = {
     "fixedVersion": "यह HTML फ़ाइल कभी अपने आप अपडेट नहीं होती।",
     "moreApps": "TaiOne के अन्य ऐप देखें ↗",
     "share": "साझा करें", "play": "चलें", "hint": "संकेत", "undo": "↶ पूर्ववत", "forward": "↷ आगे",
-    "tabTable": "मेज़", "tabTracker": "कार्ड", "tabRecord": "रिकॉर्ड", "tabEval": "मूल्यांकन"
+    "tabTable": "मेज़", "tabTracker": "कार्ड", "tabRecord": "रिकॉर्ड", "tabEval": "मूल्यांकन",
+    "teamNS": "उ-द (दक्षिण · आप)", "teamEW": "पू-प (विपक्षी)", "teamNSBase": "उ-द", "teamEWBase": "पू-प", "teamSelf": "{team} ({seat} · आप)", "teamOpp": "{team} (विपक्षी)", "seat0": "दक्षिण", "seat1": "पश्चिम", "seat2": "उत्तर", "seat3": "पूर्व", "seatYou": "{seat} (आप)", "youShort": "आप"
   },
   "bn": {
     "name": "বাংলা", "appTitle": "কন্ট্রাক্ট ব্রিজ",
@@ -665,7 +678,8 @@ const _overrides = {
     "downloadHelp": "বর্তমান সংস্করণটি অফলাইন HTML ফাইল হিসেবে সংরক্ষণ করুন।",
     "fixedVersion": "এই HTML ফাইল কখনো নিজে থেকে আপডেট হয় না।",
     "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
-    "share": "শেয়ার", "play": "খেলুন", "hint": "ইঙ্গিত", "undo": "↶ পূর্বাবস্থা", "forward": "↷ এগিয়ে"
+    "share": "শেয়ার", "play": "খেলুন", "hint": "ইঙ্গিত", "undo": "↶ পূর্বাবস্থা", "forward": "↷ এগিয়ে",
+    "teamNS": "উ-দ (দক্ষিণ · আপনি)", "teamEW": "পূ-প (প্রতিপক্ষ)", "teamNSBase": "উ-দ", "teamEWBase": "পূ-প", "teamSelf": "{team} ({seat} · আপনি)", "teamOpp": "{team} (প্রতিপক্ষ)", "seat0": "দক্ষিণ", "seat1": "পশ্চিম", "seat2": "উত্তর", "seat3": "পূর্ব", "seatYou": "{seat} (আপনি)", "youShort": "আপনি"
   },
   "id": {
     "name": "Bahasa Indonesia", "appTitle": "Bridge Kontrak",
@@ -676,7 +690,8 @@ const _overrides = {
     "downloadHelp": "Simpan versi saat ini sebagai file HTML luring.",
     "fixedVersion": "File HTML ini tidak pernah memperbarui dirinya sendiri.",
     "moreApps": "Aplikasi lain dari TaiOne ↗",
-    "share": "Bagikan", "play": "Mainkan", "hint": "Petunjuk", "undo": "↶ Batal", "forward": "↷ Maju"
+    "share": "Bagikan", "play": "Mainkan", "hint": "Petunjuk", "undo": "↶ Batal", "forward": "↷ Maju",
+    "teamNS": "US (Selatan · Anda)", "teamEW": "TB (Lawan)", "teamNSBase": "US", "teamEWBase": "TB", "teamSelf": "{team} ({seat} · Anda)", "teamOpp": "{team} (Lawan)", "seat0": "Selatan", "seat1": "Barat", "seat2": "Utara", "seat3": "Timur", "seatYou": "{seat} (Anda)", "youShort": "Anda"
   },
   "vi": {
     "name": "Tiếng Việt", "appTitle": "Bài Bridge",
@@ -687,7 +702,8 @@ const _overrides = {
     "downloadHelp": "Lưu phiên bản hiện tại dưới dạng tệp HTML ngoại tuyến.",
     "fixedVersion": "Tệp HTML này không bao giờ tự động cập nhật.",
     "moreApps": "Xem ứng dụng khác của TaiOne ↗",
-    "share": "Chia sẻ", "play": "Đánh", "hint": "Gợi ý", "undo": "↶ Hoàn tác", "forward": "↷ Tiến"
+    "share": "Chia sẻ", "play": "Đánh", "hint": "Gợi ý", "undo": "↶ Hoàn tác", "forward": "↷ Tiến",
+    "teamNS": "BN (Nam · Bạn)", "teamEW": "ĐT (Đối thủ)", "teamNSBase": "BN", "teamEWBase": "ĐT", "teamSelf": "{team} ({seat} · Bạn)", "teamOpp": "{team} (Đối thủ)", "seat0": "Nam", "seat1": "Tây", "seat2": "Bắc", "seat3": "Đông", "seatYou": "{seat} (Bạn)", "youShort": "Bạn"
   },
   "th": {
     "name": "ไทย", "appTitle": "คอนแทรกต์บริดจ์",
@@ -698,7 +714,8 @@ const _overrides = {
     "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์",
     "fixedVersion": "ไฟล์ HTML นี้จะไม่อัปเดตเองโดยอัตโนมัติ",
     "moreApps": "ดูแอปอื่นของ TaiOne ↗",
-    "share": "แชร์", "play": "เล่น", "hint": "คำใบ้", "undo": "↶ ย้อนกลับ", "forward": "↷ ถัดไป"
+    "share": "แชร์", "play": "เล่น", "hint": "คำใบ้", "undo": "↶ ย้อนกลับ", "forward": "↷ ถัดไป",
+    "teamNS": "เหนือ-ใต้ (ใต้ · คุณ)", "teamEW": "ออก-ตก (คู่แข่ง)", "teamNSBase": "เหนือ-ใต้", "teamEWBase": "ออก-ตก", "teamSelf": "{team} ({seat} · คุณ)", "teamOpp": "{team} (คู่แข่ง)", "seat0": "ใต้", "seat1": "ตะวันตก", "seat2": "เหนือ", "seat3": "ตะวันออก", "seatYou": "{seat} (คุณ)", "youShort": "คุณ"
   }
 };
 

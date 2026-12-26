@@ -248,6 +248,7 @@
     document.title = t('appTitle');
     const verEl = $('version');
     if (verEl && typeof RELEASE === 'string') verEl.textContent = RELEASE + ' by TaiOne';
+    if ($('resultCloseBtn')) $('resultCloseBtn').setAttribute('aria-label', t('close'));
 
     for (const el of document.querySelectorAll('[data-text]')) {
       const key = el.dataset.text;
@@ -343,8 +344,31 @@
     return turn;
   }
 
+  function getSelfSeat() {
+    if (mode === 'p2p') return p2pRole === 'player' && Number.isInteger(p2pMySeat) ? p2pMySeat : -1;
+    if (mode === 'local') {
+      const humans = seats.map((v, i) => v === 'human' ? i : -1).filter(i => i >= 0);
+      if (humans.length === 1) return humans[0];
+      return getActiveViewerSeat();
+    }
+    return 0;
+  }
+
   function seatDisplayName(seat) {
-    return t('seat' + seat);
+    const base = t('seat' + seat);
+    if (seat === getSelfSeat()) return t('seatYou', { seat: base });
+    return base;
+  }
+
+  function teamDisplayName(team) {
+    const base = team === 0 ? t('teamNSBase') : t('teamEWBase');
+    const selfSeat = getSelfSeat();
+    if (selfSeat >= 0) {
+      const selfTeam = (selfSeat === 0 || selfSeat === 2) ? 0 : 1;
+      if (team === selfTeam) return t('teamSelf', { team: base, seat: t('seat' + selfSeat) });
+      return t('teamOpp', { team: base });
+    }
+    return base;
   }
 
   function evalAllowedNow() {
@@ -579,7 +603,7 @@
     if (viewer >= 0 && isHumanSeat(viewer) && revealedForSeat !== viewer) {
       pendingCurtainSeat = viewer;
       $('curtainTitle').textContent = t('passCurtainTitle');
-      $('curtainDesc').textContent = t('passCurtainDesc', { name: seatDisplayName(viewer) });
+      $('curtainDesc').textContent = t('passCurtainDesc', { name: t('seat' + viewer) });
       $('passCurtain').hidden = false;
     } else {
       pendingCurtainSeat = -1;
@@ -1170,12 +1194,12 @@
     const bucket = mode === 'solo' ? prefs.statsSolo : prefs.statsMulti;
     $('scoreboardGrid').innerHTML = `
       <div class="sb-team">
-        <div class="sb-team-head"><span class="team-dot ns"></span>${t('teamNS')}</div>
+        <div class="sb-team-head"><span class="team-dot ns"></span>${escapeHtml(teamDisplayName(0))}</div>
         <div class="sb-team-score">${bucket.nsTotal}</div>
         <div class="sb-team-sub">${t('winsShort', { n: bucket.nsWins })} · ${t('roundsPlayed', { n: bucket.boards })}</div>
       </div>
       <div class="sb-team">
-        <div class="sb-team-head"><span class="team-dot ew"></span>${t('teamEW')}</div>
+        <div class="sb-team-head"><span class="team-dot ew"></span>${escapeHtml(teamDisplayName(1))}</div>
         <div class="sb-team-score">${bucket.ewTotal}</div>
         <div class="sb-team-sub">${t('winsShort', { n: bucket.ewWins })} · ${t('roundsPlayed', { n: bucket.boards })}</div>
       </div>`;
@@ -1243,7 +1267,10 @@
         rows.push(row);
       }
     }
-    const header = cols.map(s => `<th>${C.SEAT_LETTERS[s]}</th>`).join('');
+    const selfSeat = getSelfSeat();
+    const header = cols.map(s => s === selfSeat
+      ? `<th class="self-col" title="${escapeHtml(seatDisplayName(s))}">${C.SEAT_LETTERS[s]} (${escapeHtml(t('youShort'))})</th>`
+      : `<th>${C.SEAT_LETTERS[s]}</th>`).join('');
     const body = rows.map(r => `<tr>${r.map(a => {
       if (!a) return '<td></td>';
       const note = a.note ? ` title="${escapeHtml(a.note)}" class="note-cell"` : '';
@@ -1282,6 +1309,7 @@
     if (pendingCurtainSeat >= 0) {
       pill.textContent = t('evalOff');
       pill.className = 'status-pill';
+      pill.setAttribute('aria-pressed', 'false');
       body.innerHTML = `<p class="eval-empty">${t('passCurtainTitle')}</p>`;
       mBar.hidden = true;
       return;
@@ -1289,12 +1317,14 @@
     if (!allowed) {
       pill.textContent = t('evalLocked');
       pill.className = 'status-pill';
+      pill.setAttribute('aria-pressed', 'false');
       body.innerHTML = `<p class="eval-empty">${t('evalLocked')}</p>`;
       mBar.hidden = true;
       return;
     }
     pill.textContent = evalEnabled ? t('evalOn') : t('evalOff');
     pill.className = evalEnabled ? 'status-pill on' : 'status-pill';
+    pill.setAttribute('aria-pressed', evalEnabled ? 'true' : 'false');
     if (!evalEnabled) {
       body.innerHTML = `<p class="eval-empty">${t('evalPrompt')}</p>`;
       mBar.hidden = true;
@@ -1397,8 +1427,8 @@
       else if (state.rubberState.rubberWinner === 1) { dispEw += bonus; dispNs -= bonus; }
     }
     $('resultScores').innerHTML = `
-      <div class="rs-box"><span>${t('teamNS')}</span><strong>${dispNs > 0 ? '+' + dispNs : dispNs}</strong></div>
-      <div class="rs-box"><span>${t('teamEW')}</span><strong>${dispEw > 0 ? '+' + dispEw : dispEw}</strong></div>`;
+      <div class="rs-box"><span>${escapeHtml(teamDisplayName(0))}</span><strong>${dispNs > 0 ? '+' + dispNs : dispNs}</strong></div>
+      <div class="rs-box"><span>${escapeHtml(teamDisplayName(1))}</span><strong>${dispEw > 0 ? '+' + dispEw : dispEw}</strong></div>`;
     const srcHands = state.showdownHands || state.initialHands || [[], [], [], []];
     $('showdownDetails').innerHTML = [0, 1, 2, 3].map(s => {
       const cards = srcHands[s] || [];
@@ -1527,7 +1557,7 @@
     if (draftMode === 'p2p') { box.innerHTML = ''; return; }
     box.innerHTML = [0, 1, 2, 3].map(s => `
       <div class="seat-cfg-row">
-        <span>${seatDisplayName(s)}</span>
+        <span>${t('seat' + s)}</span>
         <select class="ctrl-select" data-seat-cfg="${s}">
           <option value="human"${seats[s] === 'human' ? ' selected' : ''}>${t('roleHuman')}</option>
           <option value="ai"${seats[s] === 'ai' ? ' selected' : ''}>${t('roleAI')}</option>
@@ -1774,6 +1804,13 @@
     $('help').onclick = () => $('helpDialog').showModal();
     $('shareBtn').onclick = openShareDialog;
     $('resultShareBtn').onclick = openShareDialog;
+    if ($('resultCloseBtn')) {
+      $('resultCloseBtn').onclick = () => {
+        resultHiddenForReview = true;
+        reviewTrickIdx = Math.max(0, (state?.tricks?.length || 1) - 1);
+        renderAll();
+      };
+    }
     $('resultReplayBtn').onclick = () => {
       resultHiddenForReview = true;
       reviewTrickIdx = Math.max(0, (state?.tricks?.length || 1) - 1);
@@ -1814,9 +1851,11 @@
       }
       startNewBoard();
     };
+    $('modeBadge').onclick = openModeDialog;
     $('modeBtn').onclick = openModeDialog;
     $('mqModeBtn').onclick = openModeDialog;
     $('evalToggleBtn').onclick = toggleEval;
+    $('evalStatusTag').onclick = toggleEval;
     $('mqEvalBtn').onclick = toggleEval;
     $('undoBtn').onclick = performUndo;
     $('mqUndoBtn').onclick = performUndo;

@@ -113,9 +113,11 @@ button, select, input, textarea { font: inherit; color: inherit; }
 }
 .app-title { margin: 0; font-size: 1.06rem; font-weight: 700; white-space: nowrap; letter-spacing: -0.01em; }
 .mode-badge {
-  font-size: 0.7rem; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 600; padding: 3px 9px; min-height: 28px; border-radius: 999px;
   background: var(--surface-2); color: var(--accent); border: 1px solid var(--line); white-space: nowrap;
+  cursor: pointer; display: inline-flex; align-items: center;
 }
+.mode-badge:hover { background: var(--surface); border-color: var(--accent); }
 .version-tag { font-size: 0.73rem; color: var(--muted); white-space: nowrap; user-select: text; cursor: text; }
 .top-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .ctrl-select {
@@ -233,7 +235,7 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
 .dummy-card-btn.selected { transform: translateY(-6px); filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45)); }
 .dummy-card-btn.hinted { filter: drop-shadow(0 0 6px rgba(106, 212, 155, 0.9)); }
 .dummy-card-btn:disabled { cursor: default; opacity: 0.72; }
-.dummy-card-btn svg.pcard-svg { width: 100%; height: 100%; display: block; }
+.dummy-card-btn svg.pcard-svg { width: 100%; height: 100%; display: block; pointer-events: none; }
 .side-dummy { max-width: 120px; }
 .side-dummy .dummy-card-btn { width: 26px; height: 37px; }
 
@@ -255,13 +257,14 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
   position: relative; width: 184px; height: 126px; max-width: 100%;
   border-radius: 16px; border: 1px dashed var(--felt-border);
   background: rgba(0, 0, 0, 0.08);
+  pointer-events: none;
 }
-.tc-slot { position: absolute; width: 46px; height: 66px; display: flex; align-items: center; justify-content: center; }
+.tc-slot { position: absolute; width: 46px; height: 66px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .tc-top { top: 4px; left: 50%; transform: translateX(-50%); }
 .tc-bottom { bottom: 4px; left: 50%; transform: translateX(-50%); }
 .tc-left { left: 10px; top: 50%; transform: translateY(-50%); }
 .tc-right { right: 10px; top: 50%; transform: translateY(-50%); }
-.tc-slot svg.pcard-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3)); }
+.tc-slot svg.pcard-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3)); pointer-events: none; }
 .tc-slot.winner svg.pcard-svg { filter: drop-shadow(0 0 8px rgba(240, 201, 105, 0.95)); }
 .center-meta { font-size: 0.72rem; color: var(--felt-muted); font-variant-numeric: tabular-nums; min-height: 16px; }
 .take-over-btn { background: rgba(240, 201, 105, 0.92); color: #2c2a26; border-color: #c99733; font-weight: 700; }
@@ -358,16 +361,16 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
 .card-btn {
   appearance: none; border: 0; background: transparent; padding: 0;
   width: 58px; height: 83px; flex: 0 1 58px; min-width: 24px;
-  margin-left: -24px; cursor: pointer; transition: transform 0.12s ease;
+  margin-inline-start: -24px; cursor: pointer; transition: transform 0.12s ease;
   position: relative;
 }
-.card-btn:first-child { margin-left: 0; }
+.card-btn:first-child { margin-inline-start: 0; }
 .card-btn:hover:not(:disabled) { transform: translateY(-6px); z-index: 20; }
 .card-btn.selected { transform: translateY(-13px); z-index: 30; }
 .card-btn.hinted { filter: drop-shadow(0 0 7px rgba(106, 212, 155, 0.95)); }
 .card-btn.illegal { opacity: 0.52; }
 .card-btn:disabled { cursor: default; }
-.card-btn svg.pcard-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25)); }
+.card-btn svg.pcard-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25)); pointer-events: none; }
 
 .hand-actions { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; }
 .act-btn {
@@ -398,12 +401,23 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
   background: rgba(15, 22, 18, 0.68); padding: 12px;
 }
 .result-card {
+  position: relative;
   width: min(520px, 100%); max-height: 100%; overflow-y: auto;
   background: var(--surface); color: var(--ink);
   border: 1px solid var(--line); border-radius: 14px; padding: 14px;
   display: flex; flex-direction: column; gap: 8px;
 }
-.result-title { margin: 0; font-size: 1.15rem; text-align: center; }
+.result-close-btn {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 1.05rem;
+}
+.result-title { margin: 0; padding-inline: 36px; font-size: 1.15rem; text-align: center; }
 .result-sub { margin: 0; font-size: 0.86rem; color: var(--muted); text-align: center; }
 .result-crypto {
   text-align: center; font-size: 0.76rem; font-weight: 700;
@@ -459,7 +473,7 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
   padding: 6px 8px; border-radius: 9px; background: var(--bg);
   border: 1px solid var(--line); font-variant-numeric: tabular-nums;
 }
-.sb-team-head { display: flex; align-items: center; gap: 5px; font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+.sb-team-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 0.72rem; color: var(--muted); font-weight: 600; }
 .sb-team-score { font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
 .sb-team-sub { font-size: 0.69rem; color: var(--muted); }
 .score-scope-note { font-size: 0.69rem; color: var(--muted); margin-top: 4px; }
@@ -503,12 +517,13 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
 .dm-cell.played { background: #e0dbd0; color: #8c8578; text-decoration: line-through; opacity: 0.55; }
 
 /* Void Matrix & Auction History */
-.void-matrix { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; font-size: 0.72rem; }
-.void-cell { background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 4px; text-align: center; }
+.void-matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; font-size: 0.72rem; }
+.void-cell { background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 4px 6px; text-align: center; overflow-wrap: anywhere; }
 .void-cell b { display: block; font-size: 0.69rem; color: var(--muted); }
 .auction-table-wrap { overflow-x: auto; }
 .auction-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; text-align: center; font-variant-numeric: tabular-nums; }
-.auction-table th { border-bottom: 1px solid var(--line); padding: 3px; color: var(--muted); font-weight: 700; }
+.auction-table th { border-bottom: 1px solid var(--line); padding: 3px 2px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.auction-table th.self-col { color: var(--accent); font-weight: 800; }
 .auction-table td { padding: 3px; border-bottom: 1px solid #ece6d9; }
 .auction-table td.note-cell { cursor: help; }
 
@@ -517,8 +532,14 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
 .move-log li { border-bottom: 1px dashed #e2dccf; padding-bottom: 3px; }
 
 /* Eval panel */
-.status-pill { font-size: 0.69rem; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-weight: 700; }
-.status-pill.on { background: #d8efe1; color: #1e5e38; }
+.status-pill {
+  font-size: 0.71rem; padding: 2px 9px; min-height: 28px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+  font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  white-space: nowrap;
+}
+.status-pill:hover { border-color: var(--accent); background: var(--bg); }
+.status-pill.on { background: #d8efe1; color: #1e5e38; border-color: #9fd0b3; }
 .eval-body { display: flex; flex-direction: column; gap: 6px; font-size: 0.79rem; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-hero { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; }
@@ -620,6 +641,60 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
   margin: 0; pointer-events: none;
 }
 
+/* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
+  }
+  .workspace { display: contents; }
+  .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 4px 2px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .lang-select { flex: 1 1 auto; }
+  .pane-side {
+    grid-column: 2;
+    grid-row: 2;
+    padding-top: 8px;
+  }
+  .table-felt { padding: 10px 14px 12px; }
+  .seat-chip { font-size: 0.78rem; padding: 3px 9px; }
+  .dummy-card-btn { width: 46px; height: 66px; }
+  .side-dummy { max-width: 156px; }
+  .side-dummy .dummy-card-btn { width: 34px; height: 49px; }
+  .trick-compass { width: 228px; height: 184px; }
+  .tc-slot { width: 54px; height: 77px; }
+  .player-hand { min-height: 112px; padding: 8px 6px 4px; }
+  .card-btn { width: 76px; height: 108px; flex: 0 1 76px; min-width: 32px; margin-inline-start: -20px; }
+}
+@media (min-width: 1180px) {
+  .dummy-card-btn { width: 50px; height: 71px; }
+  .side-dummy { max-width: 186px; }
+  .side-dummy .dummy-card-btn { width: 39px; height: 56px; }
+  .trick-compass { width: 248px; height: 196px; }
+  .tc-slot { width: 58px; height: 83px; }
+  .player-hand { min-height: 122px; }
+  .card-btn { width: 84px; height: 120px; flex: 0 1 84px; margin-inline-start: -20px; }
+}
+
 /* Mobile Portrait & Narrow Viewports (<= 959px) — 4 lightweight tabs, 0px horizontal overflow */
 @media (max-width: 959px) {
   .topbar { padding: 4px 8px 5px; gap: 4px; flex-wrap: nowrap; }
@@ -655,9 +730,10 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
   .table-felt { padding: 5px 6px 6px; border-radius: 12px; }
   .table-meta-bar { font-size: 0.65rem; gap: 3px; }
   .rule-tag, .board-tag, .vul-tag, .contract-tag, .crypto-badge, .host-ai-badge { padding: 1px 5px; }
-  .seat-name { max-width: 52px; font-size: 0.68rem; }
+  .seat-name { max-width: none; font-size: 0.66rem; }
   .seat-role { display: none; }
-  .seat-chip { padding: 2px 5px; gap: 3px; font-size: 0.66rem; }
+  .seat-chip { flex-wrap: wrap; justify-content: center; padding: 2px 5px; gap: 3px; font-size: 0.64rem; }
+  .self-chip { flex-wrap: nowrap; }
   .trick-compass { width: 146px; height: 98px; }
   .tc-slot { width: 36px; height: 52px; }
   .dummy-spread { padding: 3px 4px; gap: 2px; }
@@ -671,7 +747,7 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
   .call-btn { height: 40px; min-height: 40px; font-size: 0.80rem; }
 
   .player-hand { min-height: 66px; padding: 6px 2px 2px; }
-  .card-btn { width: 46px; height: 66px; flex: 0 1 46px; min-width: 22px; margin-left: -21px; }
+  .card-btn { width: 46px; height: 66px; flex: 0 1 46px; min-width: 22px; margin-inline-start: -21px; }
   .hand-actions { gap: 5px; }
   .act-btn { height: 38px; min-height: 38px; padding: 0 10px; font-size: 0.78rem; }
 
@@ -710,7 +786,7 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
     <header class="topbar">
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Contract Bridge</h1>
-        <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
+        <button id="modeBadge" type="button" class="mode-badge" data-text="modeSolo" aria-haspopup="dialog">Solo vs AI</button>
         <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
@@ -876,6 +952,7 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
           <!-- End-of-Board Showdown Overlay -->
           <div id="roundResult" class="round-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
               <h2 id="resultHeadline" class="result-title">Board Complete</h2>
               <p id="resultSub" class="result-sub"></p>
               <div id="resultCrypto" class="result-crypto" hidden></div>
@@ -965,7 +1042,7 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill" aria-pressed="false">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” to see SAYC bidding suggestions, expected tricks, contract make %, and tactical tags.</p>
@@ -1284,12 +1361,18 @@ const _baseEn = {
   "resetScores": "Reset",
   "scoreSolo": "Solo record (saved locally)",
   "scoreMulti": "Multiplayer record (saved locally)",
-  "teamNS": "NS (You)",
+  "teamNS": "NS (South · You)",
   "teamEW": "EW (Opp)",
+  "teamNSBase": "NS",
+  "teamEWBase": "EW",
+  "teamSelf": "{team} ({seat} · You)",
+  "teamOpp": "{team} (Opp)",
   "seat0": "South",
   "seat1": "West",
   "seat2": "North",
   "seat3": "East",
+  "seatYou": "{seat} (You)",
+  "youShort": "You",
   "roleHuman": "Human",
   "roleAI": "AI",
   "roleSpec": "Spec",
@@ -1554,8 +1637,11 @@ const _overrides = {
     "reviewReplay": "復盤", "viewResult": "看結算", "modeMenu": "☰ 模式",
     "scoreboard": "計分板", "resetScores": "歸零",
     "scoreSolo": "單人戰績（本機保存）", "scoreMulti": "多人戰績（本機保存）",
-    "teamNS": "南北 (我方)", "teamEW": "東西 (敵方)",
+    "teamNS": "南北（南家·你）", "teamEW": "東西（敵方）",
+    "teamNSBase": "南北", "teamEWBase": "東西",
+    "teamSelf": "{team}（{seat}·你）", "teamOpp": "{team}（敵方）",
     "seat0": "南家", "seat1": "西家", "seat2": "北家", "seat3": "東家",
+    "seatYou": "{seat}（你）", "youShort": "你",
     "roleHuman": "真人", "roleAI": "電腦", "roleSpec": "觀戰", "roleDeclarer": "莊家", "roleDummy": "明手",
     "boardLabel": "第 {n} 副", "dealerLabel": "發牌 {s}",
     "vulNone": "雙無身價", "vulNS": "南北有身價", "vulEW": "東西有身價", "vulBoth": "雙有身價",
@@ -1697,8 +1783,11 @@ const _overrides = {
     "reviewReplay": "复盘", "viewResult": "看结算", "modeMenu": "☰ 模式",
     "scoreboard": "计分板", "resetScores": "归零",
     "scoreSolo": "单人战绩（本地保存）", "scoreMulti": "多人战绩（本地保存）",
-    "teamNS": "南北 (我方)", "teamEW": "东西 (敌方)",
+    "teamNS": "南北（南家·你）", "teamEW": "东西（敌方）",
+    "teamNSBase": "南北", "teamEWBase": "东西",
+    "teamSelf": "{team}（{seat}·你）", "teamOpp": "{team}（敌方）",
     "seat0": "南家", "seat1": "西家", "seat2": "北家", "seat3": "东家",
+    "seatYou": "{seat}（你）", "youShort": "你",
     "roleHuman": "真人", "roleAI": "电脑", "roleSpec": "观战", "roleDeclarer": "庄家", "roleDummy": "明手",
     "boardLabel": "第 {n} 副", "dealerLabel": "发牌 {s}",
     "vulNone": "双无身价", "vulNS": "南北有身价", "vulEW": "东西有身价", "vulBoth": "双有身价",
@@ -1738,7 +1827,7 @@ const _overrides = {
     "share": "共有", "play": "出す", "hint": "ヒント", "undo": "↶ 待った", "forward": "↷ 進む", "evalBtn": "◎ 評価",
     "newRound": "↺ 新局", "modeMenu": "☰ モード", "scoreboard": "スコア", "resetScores": "リセット",
     "tabTable": "卓", "tabTracker": "記牌", "tabRecord": "記録", "tabEval": "評価",
-    "teamNS": "NS (自分)", "teamEW": "EW (相手)", "seat0": "南", "seat1": "西", "seat2": "北", "seat3": "東",
+    "teamNS": "NS（南・あなた）", "teamEW": "EW（相手）", "teamNSBase": "NS", "teamEWBase": "EW", "teamSelf": "{team}（{seat}・あなた）", "teamOpp": "{team}（相手）", "seat0": "南", "seat1": "西", "seat2": "北", "seat3": "東", "seatYou": "{seat}（あなた）", "youShort": "あなた",
     "biddingBoxTitle": "ビディングボックス", "puzzles": "問題集", "recordIO": "保存/読込",
     "presetDuplicate": "デュプリケート", "presetMini": "ミニブリッジ", "presetRubber": "ラバー",
     "accept": "承認", "decline": "拒否", "cancel": "キャンセル", "applyStart": "適用して開始"
@@ -1756,7 +1845,7 @@ const _overrides = {
     "share": "공유", "play": "내기", "hint": "힌트", "undo": "↶ 무르기", "forward": "↷ 앞으로", "evalBtn": "◎ 평가",
     "newRound": "↺ 새 판", "modeMenu": "☰ 모드", "scoreboard": "점수판", "resetScores": "초기화",
     "tabTable": "테이블", "tabTracker": "기록표", "tabRecord": "기보", "tabEval": "평가",
-    "seat0": "남", "seat1": "서", "seat2": "북", "seat3": "동",
+    "teamNS": "NS (남 · 나)", "teamEW": "EW (상대)", "teamNSBase": "NS", "teamEWBase": "EW", "teamSelf": "{team} ({seat} · 나)", "teamOpp": "{team} (상대)", "seat0": "남", "seat1": "서", "seat2": "북", "seat3": "동", "seatYou": "{seat} (나)", "youShort": "나",
     "accept": "수락", "decline": "거절", "cancel": "취소", "applyStart": "적용 및 시작"
   },
   "es": {
@@ -1772,7 +1861,7 @@ const _overrides = {
     "share": "Compartir", "play": "Jugar", "hint": "Pista", "undo": "↶ Deshacer", "forward": "↷ Avanzar", "evalBtn": "◎ Eval",
     "newRound": "↺ Nueva", "modeMenu": "☰ Modo", "scoreboard": "Marcador",
     "tabTable": "Mesa", "tabTracker": "Registro", "tabRecord": "Historial", "tabEval": "Eval",
-    "seat0": "Sur", "seat1": "Oeste", "seat2": "Norte", "seat3": "Este"
+    "teamNS": "NS (Sur · Tú)", "teamEW": "EO (Rival)", "teamNSBase": "NS", "teamEWBase": "EO", "teamSelf": "{team} ({seat} · Tú)", "teamOpp": "{team} (Rival)", "seat0": "Sur", "seat1": "Oeste", "seat2": "Norte", "seat3": "Este", "seatYou": "{seat} (Tú)", "youShort": "Tú"
   },
   "pt": {
     "name": "Português", "appTitle": "Bridge Contratual",
@@ -1787,7 +1876,7 @@ const _overrides = {
     "share": "Compartilhar", "play": "Jogar", "hint": "Dica", "undo": "↶ Desfazer", "forward": "↷ Avançar", "evalBtn": "◎ Eval",
     "newRound": "↺ Nova", "modeMenu": "☰ Modo", "scoreboard": "Placar",
     "tabTable": "Mesa", "tabTracker": "Contagem", "tabRecord": "Registro", "tabEval": "Eval",
-    "seat0": "Sul", "seat1": "Oeste", "seat2": "Norte", "seat3": "Leste"
+    "teamNS": "NS (Sul · Você)", "teamEW": "OL (Rival)", "teamNSBase": "NS", "teamEWBase": "OL", "teamSelf": "{team} ({seat} · Você)", "teamOpp": "{team} (Rival)", "seat0": "Sul", "seat1": "Oeste", "seat2": "Norte", "seat3": "Leste", "seatYou": "{seat} (Você)", "youShort": "Você"
   },
   "fr": {
     "name": "Français", "appTitle": "Bridge Contrat",
@@ -1802,7 +1891,7 @@ const _overrides = {
     "share": "Partager", "play": "Jouer", "hint": "Indice", "undo": "↶ Annuler", "forward": "↷ Avancer", "evalBtn": "◎ Éval",
     "newRound": "↺ Nouvelle", "modeMenu": "☰ Mode", "scoreboard": "Score",
     "tabTable": "Table", "tabTracker": "Suivi", "tabRecord": "Historique", "tabEval": "Éval",
-    "seat0": "Sud", "seat1": "Ouest", "seat2": "Nord", "seat3": "Est"
+    "teamNS": "NS (Sud · Vous)", "teamEW": "EO (Adv.)", "teamNSBase": "NS", "teamEWBase": "EO", "teamSelf": "{team} ({seat} · Vous)", "teamOpp": "{team} (Adv.)", "seat0": "Sud", "seat1": "Ouest", "seat2": "Nord", "seat3": "Est", "seatYou": "{seat} (Vous)", "youShort": "Vous"
   },
   "de": {
     "name": "Deutsch", "appTitle": "Kontrakt-Bridge",
@@ -1817,7 +1906,7 @@ const _overrides = {
     "share": "Teilen", "play": "Spielen", "hint": "Tipp", "undo": "↶ Zurück", "forward": "↷ Vor", "evalBtn": "◎ Eval",
     "newRound": "↺ Neu", "modeMenu": "☰ Modus", "scoreboard": "Punktestand",
     "tabTable": "Tisch", "tabTracker": "Karten", "tabRecord": "Verlauf", "tabEval": "Eval",
-    "seat0": "Süd", "seat1": "West", "seat2": "Nord", "seat3": "Ost"
+    "teamNS": "NS (Süd · Du)", "teamEW": "OW (Gegner)", "teamNSBase": "NS", "teamEWBase": "OW", "teamSelf": "{team} ({seat} · Du)", "teamOpp": "{team} (Gegner)", "seat0": "Süd", "seat1": "West", "seat2": "Nord", "seat3": "Ost", "seatYou": "{seat} (Du)", "youShort": "Du"
   },
   "it": {
     "name": "Italiano", "appTitle": "Bridge a Contratto",
@@ -1830,7 +1919,7 @@ const _overrides = {
     "moreApps": "Scopri altre app di TaiOne ↗",
     "share": "Condividi", "play": "Gioca", "hint": "Suggerimento", "undo": "↶ Annulla", "forward": "↷ Avanti",
     "tabTable": "Tavolo", "tabTracker": "Carte", "tabRecord": "Storico", "tabEval": "Eval",
-    "seat0": "Sud", "seat1": "Ovest", "seat2": "Nord", "seat3": "Est"
+    "teamNS": "NS (Sud · Tu)", "teamEW": "OE (Avv.)", "teamNSBase": "NS", "teamEWBase": "OE", "teamSelf": "{team} ({seat} · Tu)", "teamOpp": "{team} (Avv.)", "seat0": "Sud", "seat1": "Ovest", "seat2": "Nord", "seat3": "Est", "seatYou": "{seat} (Tu)", "youShort": "Tu"
   },
   "ru": {
     "name": "Русский", "appTitle": "Контрактный бридж",
@@ -1843,7 +1932,7 @@ const _overrides = {
     "moreApps": "Другие приложения TaiOne ↗",
     "share": "Поделиться", "play": "Ход", "hint": "Подсказка", "undo": "↶ Отмена", "forward": "↷ Вперёд",
     "tabTable": "Стол", "tabTracker": "Карты", "tabRecord": "Запись", "tabEval": "Оценка",
-    "seat0": "Юг", "seat1": "Запад", "seat2": "Север", "seat3": "Восток"
+    "teamNS": "СЮ (Юг · Вы)", "teamEW": "ЗВ (Сопер.)", "teamNSBase": "СЮ", "teamEWBase": "ЗВ", "teamSelf": "{team} ({seat} · Вы)", "teamOpp": "{team} (Сопер.)", "seat0": "Юг", "seat1": "Запад", "seat2": "Север", "seat3": "Восток", "seatYou": "{seat} (Вы)", "youShort": "Вы"
   },
   "tr": {
     "name": "Türkçe", "appTitle": "Kontrat Briç",
@@ -1856,7 +1945,7 @@ const _overrides = {
     "moreApps": "TaiOne'ın diğer uygulamaları ↗",
     "share": "Paylaş", "play": "Oyna", "hint": "İpucu", "undo": "↶ Geri", "forward": "↷ İleri",
     "tabTable": "Masa", "tabTracker": "Kartlar", "tabRecord": "Kayıt", "tabEval": "Değer.",
-    "seat0": "Güney", "seat1": "Batı", "seat2": "Kuzey", "seat3": "Doğu"
+    "teamNS": "KG (Güney · Sen)", "teamEW": "DB (Rakip)", "teamNSBase": "KG", "teamEWBase": "DB", "teamSelf": "{team} ({seat} · Sen)", "teamOpp": "{team} (Rakip)", "seat0": "Güney", "seat1": "Batı", "seat2": "Kuzey", "seat3": "Doğu", "seatYou": "{seat} (Sen)", "youShort": "Sen"
   },
   "ar": {
     "name": "العربية", "appTitle": "جسر العقد (بريدج)",
@@ -1869,7 +1958,7 @@ const _overrides = {
     "moreApps": "تطبيقات أخرى من TaiOne ↗",
     "share": "مشاركة", "play": "لعب", "hint": "تلميح", "undo": "↶ تراجع", "forward": "↷ تقدم",
     "tabTable": "الطاولة", "tabTracker": "العداد", "tabRecord": "السجل", "tabEval": "التقييم",
-    "seat0": "جنوب", "seat1": "غرب", "seat2": "شمال", "seat3": "شرق"
+    "teamNS": "شمال-جنوب (جنوب · أنت)", "teamEW": "شرق-غرب (الخصم)", "teamNSBase": "شمال-جنوب", "teamEWBase": "شرق-غرب", "teamSelf": "{team} ({seat} · أنت)", "teamOpp": "{team} (الخصم)", "seat0": "جنوب", "seat1": "غرب", "seat2": "شمال", "seat3": "شرق", "seatYou": "{seat} (أنت)", "youShort": "أنت"
   },
   "hi": {
     "name": "हिन्दी", "appTitle": "कॉन्ट्रैक्ट ब्रिज",
@@ -1881,7 +1970,8 @@ const _overrides = {
     "fixedVersion": "यह HTML फ़ाइल कभी अपने आप अपडेट नहीं होती।",
     "moreApps": "TaiOne के अन्य ऐप देखें ↗",
     "share": "साझा करें", "play": "चलें", "hint": "संकेत", "undo": "↶ पूर्ववत", "forward": "↷ आगे",
-    "tabTable": "मेज़", "tabTracker": "कार्ड", "tabRecord": "रिकॉर्ड", "tabEval": "मूल्यांकन"
+    "tabTable": "मेज़", "tabTracker": "कार्ड", "tabRecord": "रिकॉर्ड", "tabEval": "मूल्यांकन",
+    "teamNS": "उ-द (दक्षिण · आप)", "teamEW": "पू-प (विपक्षी)", "teamNSBase": "उ-द", "teamEWBase": "पू-प", "teamSelf": "{team} ({seat} · आप)", "teamOpp": "{team} (विपक्षी)", "seat0": "दक्षिण", "seat1": "पश्चिम", "seat2": "उत्तर", "seat3": "पूर्व", "seatYou": "{seat} (आप)", "youShort": "आप"
   },
   "bn": {
     "name": "বাংলা", "appTitle": "কন্ট্রাক্ট ব্রিজ",
@@ -1892,7 +1982,8 @@ const _overrides = {
     "downloadHelp": "বর্তমান সংস্করণটি অফলাইন HTML ফাইল হিসেবে সংরক্ষণ করুন।",
     "fixedVersion": "এই HTML ফাইল কখনো নিজে থেকে আপডেট হয় না।",
     "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
-    "share": "শেয়ার", "play": "খেলুন", "hint": "ইঙ্গিত", "undo": "↶ পূর্বাবস্থা", "forward": "↷ এগিয়ে"
+    "share": "শেয়ার", "play": "খেলুন", "hint": "ইঙ্গিত", "undo": "↶ পূর্বাবস্থা", "forward": "↷ এগিয়ে",
+    "teamNS": "উ-দ (দক্ষিণ · আপনি)", "teamEW": "পূ-প (প্রতিপক্ষ)", "teamNSBase": "উ-দ", "teamEWBase": "পূ-প", "teamSelf": "{team} ({seat} · আপনি)", "teamOpp": "{team} (প্রতিপক্ষ)", "seat0": "দক্ষিণ", "seat1": "পশ্চিম", "seat2": "উত্তর", "seat3": "পূর্ব", "seatYou": "{seat} (আপনি)", "youShort": "আপনি"
   },
   "id": {
     "name": "Bahasa Indonesia", "appTitle": "Bridge Kontrak",
@@ -1903,7 +1994,8 @@ const _overrides = {
     "downloadHelp": "Simpan versi saat ini sebagai file HTML luring.",
     "fixedVersion": "File HTML ini tidak pernah memperbarui dirinya sendiri.",
     "moreApps": "Aplikasi lain dari TaiOne ↗",
-    "share": "Bagikan", "play": "Mainkan", "hint": "Petunjuk", "undo": "↶ Batal", "forward": "↷ Maju"
+    "share": "Bagikan", "play": "Mainkan", "hint": "Petunjuk", "undo": "↶ Batal", "forward": "↷ Maju",
+    "teamNS": "US (Selatan · Anda)", "teamEW": "TB (Lawan)", "teamNSBase": "US", "teamEWBase": "TB", "teamSelf": "{team} ({seat} · Anda)", "teamOpp": "{team} (Lawan)", "seat0": "Selatan", "seat1": "Barat", "seat2": "Utara", "seat3": "Timur", "seatYou": "{seat} (Anda)", "youShort": "Anda"
   },
   "vi": {
     "name": "Tiếng Việt", "appTitle": "Bài Bridge",
@@ -1914,7 +2006,8 @@ const _overrides = {
     "downloadHelp": "Lưu phiên bản hiện tại dưới dạng tệp HTML ngoại tuyến.",
     "fixedVersion": "Tệp HTML này không bao giờ tự động cập nhật.",
     "moreApps": "Xem ứng dụng khác của TaiOne ↗",
-    "share": "Chia sẻ", "play": "Đánh", "hint": "Gợi ý", "undo": "↶ Hoàn tác", "forward": "↷ Tiến"
+    "share": "Chia sẻ", "play": "Đánh", "hint": "Gợi ý", "undo": "↶ Hoàn tác", "forward": "↷ Tiến",
+    "teamNS": "BN (Nam · Bạn)", "teamEW": "ĐT (Đối thủ)", "teamNSBase": "BN", "teamEWBase": "ĐT", "teamSelf": "{team} ({seat} · Bạn)", "teamOpp": "{team} (Đối thủ)", "seat0": "Nam", "seat1": "Tây", "seat2": "Bắc", "seat3": "Đông", "seatYou": "{seat} (Bạn)", "youShort": "Bạn"
   },
   "th": {
     "name": "ไทย", "appTitle": "คอนแทรกต์บริดจ์",
@@ -1925,7 +2018,8 @@ const _overrides = {
     "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์",
     "fixedVersion": "ไฟล์ HTML นี้จะไม่อัปเดตเองโดยอัตโนมัติ",
     "moreApps": "ดูแอปอื่นของ TaiOne ↗",
-    "share": "แชร์", "play": "เล่น", "hint": "คำใบ้", "undo": "↶ ย้อนกลับ", "forward": "↷ ถัดไป"
+    "share": "แชร์", "play": "เล่น", "hint": "คำใบ้", "undo": "↶ ย้อนกลับ", "forward": "↷ ถัดไป",
+    "teamNS": "เหนือ-ใต้ (ใต้ · คุณ)", "teamEW": "ออก-ตก (คู่แข่ง)", "teamNSBase": "เหนือ-ใต้", "teamEWBase": "ออก-ตก", "teamSelf": "{team} ({seat} · คุณ)", "teamOpp": "{team} (คู่แข่ง)", "seat0": "ใต้", "seat1": "ตะวันตก", "seat2": "เหนือ", "seat3": "ตะวันออก", "seatYou": "{seat} (คุณ)", "youShort": "คุณ"
   }
 };
 
@@ -5691,6 +5785,7 @@ if (typeof module !== 'undefined' && module.exports) {
     document.title = t('appTitle');
     const verEl = $('version');
     if (verEl && typeof RELEASE === 'string') verEl.textContent = RELEASE + ' by TaiOne';
+    if ($('resultCloseBtn')) $('resultCloseBtn').setAttribute('aria-label', t('close'));
 
     for (const el of document.querySelectorAll('[data-text]')) {
       const key = el.dataset.text;
@@ -5786,8 +5881,31 @@ if (typeof module !== 'undefined' && module.exports) {
     return turn;
   }
 
+  function getSelfSeat() {
+    if (mode === 'p2p') return p2pRole === 'player' && Number.isInteger(p2pMySeat) ? p2pMySeat : -1;
+    if (mode === 'local') {
+      const humans = seats.map((v, i) => v === 'human' ? i : -1).filter(i => i >= 0);
+      if (humans.length === 1) return humans[0];
+      return getActiveViewerSeat();
+    }
+    return 0;
+  }
+
   function seatDisplayName(seat) {
-    return t('seat' + seat);
+    const base = t('seat' + seat);
+    if (seat === getSelfSeat()) return t('seatYou', { seat: base });
+    return base;
+  }
+
+  function teamDisplayName(team) {
+    const base = team === 0 ? t('teamNSBase') : t('teamEWBase');
+    const selfSeat = getSelfSeat();
+    if (selfSeat >= 0) {
+      const selfTeam = (selfSeat === 0 || selfSeat === 2) ? 0 : 1;
+      if (team === selfTeam) return t('teamSelf', { team: base, seat: t('seat' + selfSeat) });
+      return t('teamOpp', { team: base });
+    }
+    return base;
   }
 
   function evalAllowedNow() {
@@ -6022,7 +6140,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (viewer >= 0 && isHumanSeat(viewer) && revealedForSeat !== viewer) {
       pendingCurtainSeat = viewer;
       $('curtainTitle').textContent = t('passCurtainTitle');
-      $('curtainDesc').textContent = t('passCurtainDesc', { name: seatDisplayName(viewer) });
+      $('curtainDesc').textContent = t('passCurtainDesc', { name: t('seat' + viewer) });
       $('passCurtain').hidden = false;
     } else {
       pendingCurtainSeat = -1;
@@ -6613,12 +6731,12 @@ if (typeof module !== 'undefined' && module.exports) {
     const bucket = mode === 'solo' ? prefs.statsSolo : prefs.statsMulti;
     $('scoreboardGrid').innerHTML = `
       <div class="sb-team">
-        <div class="sb-team-head"><span class="team-dot ns"></span>${t('teamNS')}</div>
+        <div class="sb-team-head"><span class="team-dot ns"></span>${escapeHtml(teamDisplayName(0))}</div>
         <div class="sb-team-score">${bucket.nsTotal}</div>
         <div class="sb-team-sub">${t('winsShort', { n: bucket.nsWins })} · ${t('roundsPlayed', { n: bucket.boards })}</div>
       </div>
       <div class="sb-team">
-        <div class="sb-team-head"><span class="team-dot ew"></span>${t('teamEW')}</div>
+        <div class="sb-team-head"><span class="team-dot ew"></span>${escapeHtml(teamDisplayName(1))}</div>
         <div class="sb-team-score">${bucket.ewTotal}</div>
         <div class="sb-team-sub">${t('winsShort', { n: bucket.ewWins })} · ${t('roundsPlayed', { n: bucket.boards })}</div>
       </div>`;
@@ -6686,7 +6804,10 @@ if (typeof module !== 'undefined' && module.exports) {
         rows.push(row);
       }
     }
-    const header = cols.map(s => `<th>${C.SEAT_LETTERS[s]}</th>`).join('');
+    const selfSeat = getSelfSeat();
+    const header = cols.map(s => s === selfSeat
+      ? `<th class="self-col" title="${escapeHtml(seatDisplayName(s))}">${C.SEAT_LETTERS[s]} (${escapeHtml(t('youShort'))})</th>`
+      : `<th>${C.SEAT_LETTERS[s]}</th>`).join('');
     const body = rows.map(r => `<tr>${r.map(a => {
       if (!a) return '<td></td>';
       const note = a.note ? ` title="${escapeHtml(a.note)}" class="note-cell"` : '';
@@ -6725,6 +6846,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (pendingCurtainSeat >= 0) {
       pill.textContent = t('evalOff');
       pill.className = 'status-pill';
+      pill.setAttribute('aria-pressed', 'false');
       body.innerHTML = `<p class="eval-empty">${t('passCurtainTitle')}</p>`;
       mBar.hidden = true;
       return;
@@ -6732,12 +6854,14 @@ if (typeof module !== 'undefined' && module.exports) {
     if (!allowed) {
       pill.textContent = t('evalLocked');
       pill.className = 'status-pill';
+      pill.setAttribute('aria-pressed', 'false');
       body.innerHTML = `<p class="eval-empty">${t('evalLocked')}</p>`;
       mBar.hidden = true;
       return;
     }
     pill.textContent = evalEnabled ? t('evalOn') : t('evalOff');
     pill.className = evalEnabled ? 'status-pill on' : 'status-pill';
+    pill.setAttribute('aria-pressed', evalEnabled ? 'true' : 'false');
     if (!evalEnabled) {
       body.innerHTML = `<p class="eval-empty">${t('evalPrompt')}</p>`;
       mBar.hidden = true;
@@ -6840,8 +6964,8 @@ if (typeof module !== 'undefined' && module.exports) {
       else if (state.rubberState.rubberWinner === 1) { dispEw += bonus; dispNs -= bonus; }
     }
     $('resultScores').innerHTML = `
-      <div class="rs-box"><span>${t('teamNS')}</span><strong>${dispNs > 0 ? '+' + dispNs : dispNs}</strong></div>
-      <div class="rs-box"><span>${t('teamEW')}</span><strong>${dispEw > 0 ? '+' + dispEw : dispEw}</strong></div>`;
+      <div class="rs-box"><span>${escapeHtml(teamDisplayName(0))}</span><strong>${dispNs > 0 ? '+' + dispNs : dispNs}</strong></div>
+      <div class="rs-box"><span>${escapeHtml(teamDisplayName(1))}</span><strong>${dispEw > 0 ? '+' + dispEw : dispEw}</strong></div>`;
     const srcHands = state.showdownHands || state.initialHands || [[], [], [], []];
     $('showdownDetails').innerHTML = [0, 1, 2, 3].map(s => {
       const cards = srcHands[s] || [];
@@ -6970,7 +7094,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (draftMode === 'p2p') { box.innerHTML = ''; return; }
     box.innerHTML = [0, 1, 2, 3].map(s => `
       <div class="seat-cfg-row">
-        <span>${seatDisplayName(s)}</span>
+        <span>${t('seat' + s)}</span>
         <select class="ctrl-select" data-seat-cfg="${s}">
           <option value="human"${seats[s] === 'human' ? ' selected' : ''}>${t('roleHuman')}</option>
           <option value="ai"${seats[s] === 'ai' ? ' selected' : ''}>${t('roleAI')}</option>
@@ -7217,6 +7341,13 @@ if (typeof module !== 'undefined' && module.exports) {
     $('help').onclick = () => $('helpDialog').showModal();
     $('shareBtn').onclick = openShareDialog;
     $('resultShareBtn').onclick = openShareDialog;
+    if ($('resultCloseBtn')) {
+      $('resultCloseBtn').onclick = () => {
+        resultHiddenForReview = true;
+        reviewTrickIdx = Math.max(0, (state?.tricks?.length || 1) - 1);
+        renderAll();
+      };
+    }
     $('resultReplayBtn').onclick = () => {
       resultHiddenForReview = true;
       reviewTrickIdx = Math.max(0, (state?.tricks?.length || 1) - 1);
@@ -7257,9 +7388,11 @@ if (typeof module !== 'undefined' && module.exports) {
       }
       startNewBoard();
     };
+    $('modeBadge').onclick = openModeDialog;
     $('modeBtn').onclick = openModeDialog;
     $('mqModeBtn').onclick = openModeDialog;
     $('evalToggleBtn').onclick = toggleEval;
+    $('evalStatusTag').onclick = toggleEval;
     $('mqEvalBtn').onclick = toggleEval;
     $('undoBtn').onclick = performUndo;
     $('mqUndoBtn').onclick = performUndo;

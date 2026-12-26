@@ -120,23 +120,52 @@ try {
   await desk.client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await wait(850);
 
-  const dInfo = await desk.client.eval(`({
-    lang: document.documentElement.lang,
-    version: document.getElementById('version')?.textContent,
-    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
-    hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
-    mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
-    handSvgCount: document.querySelectorAll('#playerHand svg.pcard-svg').length,
-    undoText: document.getElementById('undoBtn')?.textContent,
-    fwdText: document.getElementById('redoBtn')?.textContent,
-    moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href'),
-    trackerCells: document.querySelectorAll('#deckMatrix .dm-cell').length,
-    voidCells: document.querySelectorAll('#voidMatrix .void-cell').length,
-    hasAuctionTable: !!document.querySelector('#auctionTableWrap table.auction-table')
-  })`);
+  const dInfo = await desk.client.eval(`(() => {
+    const tblRect = document.querySelector('.pane-table').getBoundingClientRect();
+    const topRect = document.querySelector('.topbar').getBoundingClientRect();
+    const felt = document.querySelector('.table-felt');
+    const cardRect = document.querySelector('#playerHand .card-btn')?.getBoundingClientRect();
+    const evalTag = document.getElementById('evalStatusTag');
+    const modeBadge = document.getElementById('modeBadge');
+    const hitCard = cardRect ? document.elementFromPoint(cardRect.left + 10, cardRect.top + cardRect.height / 2) : null;
+    return {
+      lang: document.documentElement.lang,
+      version: document.getElementById('version')?.textContent,
+      overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
+      mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
+      handSvgCount: document.querySelectorAll('#playerHand svg.pcard-svg').length,
+      undoText: document.getElementById('undoBtn')?.textContent,
+      fwdText: document.getElementById('redoBtn')?.textContent,
+      moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href'),
+      trackerCells: document.querySelectorAll('#deckMatrix .dm-cell').length,
+      voidCells: document.querySelectorAll('#voidMatrix .void-cell').length,
+      hasAuctionTable: !!document.querySelector('#auctionTableWrap table.auction-table'),
+      fullHeightLeft: Math.abs(tblRect.top - topRect.top) <= 2 && tblRect.height >= 760 && tblRect.right <= topRect.left + 1,
+      feltClip: felt.scrollHeight > felt.clientHeight + 2 || felt.scrollWidth > felt.clientWidth + 2,
+      cardW: cardRect ? Math.round(cardRect.width) : 0,
+      cardHitOk: !!hitCard?.closest('#playerHand .card-btn'),
+      seat0Name: document.getElementById('seat0Name')?.textContent,
+      sbText: document.getElementById('scoreboardGrid')?.textContent,
+      auctionSelfTh: document.querySelector('#auctionTableWrap th.self-col')?.textContent,
+      evalTagIsButton: evalTag?.tagName === 'BUTTON',
+      modeBadgeIsButton: modeBadge?.tagName === 'BUTTON',
+      hasResultCloseBtn: document.getElementById('resultCloseBtn')?.tagName === 'BUTTON'
+    };
+  })()`);
   assert.equal(dInfo.lang, 'zh-TW');
   assert.match(dInfo.version, /^v\d{3,} by TaiOne$/);
   assert.equal(dInfo.overflow, false, 'Desktop horizontal overflow!');
+  assert.equal(dInfo.fullHeightLeft, true, 'Desktop left table must align top with right topbar and span full height!');
+  assert.equal(dInfo.feltClip, false, 'Desktop felt table must not clip cards or bidding box!');
+  assert.ok(dInfo.cardW >= 72, 'Desktop card width should scale up (>= 72px), got ' + dInfo.cardW);
+  assert.equal(dInfo.cardHitOk, true, 'Visible hand card must pass elementFromPoint hit-test!');
+  assert.match(dInfo.seat0Name, /南家（你）/, 'Seat 0 must show 南家（你）');
+  assert.match(dInfo.sbText, /南家·你/, 'Scoreboard must show 南家·你');
+  assert.match(dInfo.auctionSelfTh || '', /你/, 'Auction table header must identify player column');
+  assert.equal(dInfo.evalTagIsButton, true, 'evalStatusTag must be a real <button>');
+  assert.equal(dInfo.modeBadgeIsButton, true, 'modeBadge must be a real <button>');
+  assert.equal(dInfo.hasResultCloseBtn, true, 'Result overlay must include × close button');
   assert.equal(dInfo.hasSide, true);
   assert.equal(dInfo.mobileTabsHidden, true);
   assert.equal(dInfo.handSvgCount, 13);
@@ -148,11 +177,21 @@ try {
   assert.doesNotMatch(dInfo.fwdText, /重做/);
   assert.equal(dInfo.moreAppsHref, 'https://peterkuo.github.io/webApps/');
 
-  // Button liveness: ◎ Eval auto-switches side pane to Eval tab
+  // Button liveness: ◎ Eval auto-switches side pane to Eval tab + #evalStatusTag toggles Eval directly
   await desk.client.eval(`document.getElementById('evalToggleBtn').click()`);
   await wait(200);
   const evalTabActive = await desk.client.eval(`document.getElementById('paneSide').dataset.sideTab`);
   assert.equal(evalTabActive, 'eval', '◎ Eval must auto-switch desktop right pane to eval tab!');
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'true');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(150);
+  assert.equal(await desk.client.eval(`window.BridgeApp.getState().evalEnabled`), false, 'Clicking #evalStatusTag must toggle Eval off');
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'false');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(150);
+  assert.equal(await desk.client.eval(`window.BridgeApp.getState().evalEnabled`), true, 'Clicking #evalStatusTag again must toggle Eval back on');
+  await desk.client.eval(`document.getElementById('evalToggleBtn').click()`);
+  await wait(100);
 
   // Button liveness: Share modal QR <svg> check
   await desk.client.eval(`document.getElementById('shareBtn').click()`);
@@ -227,6 +266,34 @@ try {
   await wait(150);
   assert.equal(await desk.client.eval(`window.BridgeApp.getState().auctionLen`), 0);
 
+  // Result overlay × close button verification (pass out p1-1nt-open -> Pass x4 triggers done)
+  await desk.client.eval(`(() => {
+    window.BridgeApp.submitBid('P');
+    window.BridgeApp.submitBid('P');
+    window.BridgeApp.submitBid('P');
+    window.BridgeApp.submitBid('P');
+  })()`);
+  await wait(120);
+  // If AI made a bid instead of passing out, skip cleanly? No: in p1-1nt-open South opens, so drive auction to done via P*3 if needed
+  const resShown = await desk.client.eval(`!document.getElementById('roundResult').hidden`);
+  if (resShown) {
+    await desk.client.eval(`document.getElementById('resultCloseBtn').click()`);
+    await wait(100);
+    assert.equal(await desk.client.eval(`document.getElementById('roundResult').hidden`), true, 'Result × close button must hide overlay');
+    assert.equal(await desk.client.eval(`!document.getElementById('actionBtn').disabled`), true, 'viewResult action button must remain enabled after closing result');
+  } else {
+    // Load p10-third-hand (1 trick endgame) or trigger result via record import in done state
+    await desk.client.eval(`window.BridgeApp.loadPuzzle('p1-1nt-open')`);
+    await wait(100);
+    const doneRec = 'BRIDGE-RECORD v1\nboard: 1\nscoring: duplicate\nvulMode: rotate16\ndealer: 2\nauction: P P P P\n';
+    await desk.client.eval(`document.getElementById('ioBtn').click(); document.getElementById('ioTextarea').value = ${JSON.stringify(doneRec)}; document.getElementById('ioImportBtn').click();`);
+    await wait(150);
+    assert.equal(await desk.client.eval(`!document.getElementById('roundResult').hidden`), true, 'Passed-out record must show result overlay');
+    await desk.client.eval(`document.getElementById('resultCloseBtn').click()`);
+    await wait(100);
+    assert.equal(await desk.client.eval(`document.getElementById('roundResult').hidden`), true, 'Result × close button must hide overlay');
+  }
+
   // R099 two-tap reset confirmation guard
   await desk.client.eval(`document.getElementById('resetScoreBtn').click()`);
   await wait(60);
@@ -236,6 +303,12 @@ try {
   await wait(60);
   const disarmed = await desk.client.eval(`!document.getElementById('resetScoreBtn').classList.contains('confirm-danger')`);
   assert.equal(disarmed, true, 'Second tap on Reset must execute and disarm');
+
+  // Button liveness: #modeBadge opens #modeDialog
+  await desk.client.eval(`document.getElementById('modeBadge').click()`);
+  await wait(100);
+  assert.equal(await desk.client.eval(`document.getElementById('modeDialog').open`), true, 'Clicking #modeBadge must open mode dialog');
+  await desk.client.eval(`document.getElementById('modeDialog').close()`);
 
   // Button liveness: empty room code shows feedback Toast instead of silent return
   await desk.client.eval(`document.getElementById('modeBtn').click()`);
@@ -297,6 +370,8 @@ try {
   const hs = await host.client.eval(`window.BridgeApp.getState()`);
   const gs = await guest.client.eval(`window.BridgeApp.getState()`);
   const ss = await spec.client.eval(`window.BridgeApp.getState()`);
+  const gSeat1 = await guest.client.eval(`document.getElementById('seat1Name')?.textContent`);
+  assert.match(gSeat1, /West \(You\)/, 'P2P Guest seat 1 must show West (You)');
   assert.equal(hs.room, 'BR77');
   assert.equal(gs.room, 'BR77');
   assert.equal(ss.room, 'BR77');

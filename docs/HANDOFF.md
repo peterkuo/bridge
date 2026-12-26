@@ -79,6 +79,11 @@ node -e "console.log('Verify:', 'https://peterkuo.github.io/bridge/version.js')"
   2. **解放叫牌盒與手機觸控熱區（R100）**：於 `renderAll()` 同步 `.table-felt[data-phase]`，叫牌期（`auction` / `minibridge_select`）自動隱藏空白 `#trickCompass`、`#centerMeta` 與反灰的 `#actionBtn` / `#clearSelBtn`；移除 `.bid-matrix` 的 `max-height` 內部捲軸讓 `1♣–7NT` 一次攤平，拉大叫牌格與手機底部熱區對齊 `--tap-min: 44px`，收斂 `Pass/X/XX` 飽和度融入無印配色。
   3. **靜默體驗坑與互動完善**：`renderEval()` 與 `renderBiddingBox()` 加入局面 key 快取避免選牌重算 48 次模擬與搶覆 `hintedCard`；`recordBoardResult()` 與結算卡補入 Rubber 完封獎 `+500/+700`（且 Undo 正確扣回）；`#resetScoreBtn` 加上 R099 二次點擊確認防誤觸；`bridge-ai.js` 移除 1NT 回應死碼並修正 5-5 高花優先轉叫黑桃；終局 `Review` 升級為逐墩步進覆盤條（`#reviewBar`）；`#modeDialog` 新增「經典題庫（10 題）」快速入口，`#shareDialog` 新增「複製戰果摘要」。
   4. **新版號與全套驗收（v002）**：已更新 `version.js` 至 `v002` 並以 `node tools/offline.mjs` 重建 `offline.html`；全套測試通過：`verify.mjs` 17/17、`stability-lint.mjs` 0 error / 0 warn、`test-properties.mjs`、`test-crypto-p2p.mjs`、`test-e2e-edge.mjs`（0px overflow + 叫牌盒無捲軸 + 二次重置防呆 + P2P 雙端與觀戰同步 + `offline.html` 0 error）、`stability-smoke.mjs` 5/5 gates、`state-test.mjs` 1000 games 0 errors。
+- 2026-12-27 版面與互動規範對齊（對齊最新 `POKER-GAME-SPEC.md`）：
+  1. **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：採 CSS Grid ＋ `.workspace { display: contents }` 將 `.topbar` 收進右側欄（`308px–344px`）最上方（零重複 ID、不影響手機頂列），左側牌桌從頂到底滿屏延伸並自適應放大牌面（`1280×800` 手牌 `84×120px`、明手與中央吃墩區同步放大，叫牌盒與牌桌 0px 裁剪/溢出；並將 `.card-btn` 改為 `margin-inline-start` 修正 `ar` RTL 疊牌對齊）。
+  2. **玩家家別／方位全鏈路一致標示（18 語系）**：新增 `getSelfSeat()` / `teamDisplayName()` 與 18 語系 `seatYou`、`youShort`、`teamNSBase`、`teamEWBase`、`teamSelf`、`teamOpp`（並補齊 `hi`/`bn`/`id`/`vi`/`th` 四方位翻譯），牌桌座位（如「南家（你）」／P2P 客端「西家（你）」）、計分板、叫牌表頭、斷門矩陣、出牌紀錄與結算明細一致標示玩家所屬家別；手機 `.seat-name` 解除 `52px` 截字限制。
+  3. **疊牌零遮擋與消滅偽按鈕**：`.trick-compass`、`.tc-slot` 與 `.pcard-svg` 設 `pointer-events: none`；評估面板右上 `#evalStatusTag` 改為真實 `<button>`（點擊切換開關並同步 `aria-pressed`），頂部 `#modeBadge` 改為真實 `<button>`（點擊開模式視窗）；結算覆蓋彈窗新增 `#resultCloseBtn`（`×`）關閉鍵以便檢視殘局後再決定動作。
+  4. **驗證與離線檔重建**：`node tools/offline.mjs`、`node --test tools/verify.mjs`（17/17 PASS）、`stability-lint.mjs`（0 error / 0 warn）、`tools/test-e2e-edge.mjs`（含桌機全滿屏頂部對齊、0px 溢出、座標 Hit-Test、方位標示、`#evalStatusTag`/`#modeBadge`/`#resultCloseBtn` 互動、手機 390×844 4 分頁保選牌、P2P 雙視窗＋觀戰 SRA、`offline.html` `file://` 全 PASS、0 console error）。
 - 待實機項目：iPhone / Android 實機安裝與跨網路 WebRTC 對戰測試。
 
 ## 已知限制與下一步
