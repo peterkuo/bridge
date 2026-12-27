@@ -3,6 +3,15 @@
 // Contract Bridge — 18-language dictionary with complete key coverage.
 // Chinese detection strictly prioritizes explicit script tags (Hant/Hans) before region tags.
 const _baseEn = {
+  "p2pLobbyTitle": "Online Lobby",
+  "shellTheme": "Background & panel eye-care tint",
+  "shellWarm": "Warm Cream",
+  "shellParchment": "Soft Parchment",
+  "shellMoss": "Forest Mist",
+  "shellStone": "Stone Gray",
+  "shellPineDark": "Pine Ink",
+  "shellWalnut": "Walnut Dark",
+  "shellCustom": "Custom color",
   "name": "English",
   "pastTitle": "Version history",
   "pastCurrent": "Current version",
@@ -307,6 +316,7 @@ const _baseEn = {
 const _overrides = {
   "en": {},
   "zh-TW": {
+    "p2pLobbyTitle": "連線大廳", "shellTheme": "背景與功能區護眼配色", "shellWarm": "暖米白", "shellParchment": "柔暖羊皮紙", "shellMoss": "森霧淺綠", "shellStone": "霧石淺灰", "shellPineDark": "松林深墨", "shellWalnut": "胡桃暗木", "shellCustom": "自訂色票",
     "name": "繁體中文",
     "pastTitle": "歷史版本", "pastCurrent": "目前版本",
     "pastHint": "另開分頁檢視獨立設定的舊版，或下載該版 HTML 檔案，不影響目前使用。",
@@ -447,12 +457,13 @@ const _overrides = {
     "helpScoring": "預設為**複式橋牌（Duplicate）**精確計分（♣/♦ 每墩 20、♥/♠ 30、NT 首墩 40 其後 30，部分成局 +50、成局 +300/+500、小／大滿貫、X/XX 加倍獎與宕墩罰分）；另支援新手免叫牌的**簡易橋牌（Mini-Bridge）**與傳統**盤局橋牌（Rubber）**。",
     "helpUndo": "對電腦時**隨時無條件同意悔棋**；真人之間（同機／線上 P2P）則採「請求 → 接受／拒絕」，按鈕統一為「↶ 悔棋 │ ↷ 前進」。",
     "helpEval": "開啟**「◎ 評估」**可檢視 SAYC 推薦叫品與白話理由、打牌預期贏墩數、成約率與關鍵戰術提示（飛牌、清王、王吃、忍讓、第四大首攻）。",
-    "helpCrypto": "線上對戰採用**零信任 257-bit SRA Mental Poker 加密**發牌；首攻後僅公開明手 13 張解密金鑰攤牌，局後全員公開金鑰驗牌，徹底杜絕作弊疑慮。",
+    "helpCrypto": "線上對戰採用**257-bit SRA Mental Poker 加密**發牌；首攻後僅公開明手 13 張解密金鑰攤牌，局後全員公開金鑰驗牌，徹底杜絕作弊疑慮。",
     "helpLeisure": "本遊戲為純休閒免費虛擬計分，嚴禁任何真實金錢、儲值或賭博行為。",
     "fatalTitle": "發生非預期錯誤", "resetAndReload": "重設並重新載入", "reloadOnly": "重新載入",
     "modeChanged": "已套用：{m}", "scoresReset": "戰績已歸零。", "puzzleLoaded": "已載入：{t}"
   },
   "zh-CN": {
+    "p2pLobbyTitle": "联机大厅", "shellTheme": "背景与功能区护眼配色", "shellWarm": "暖米白", "shellParchment": "柔暖羊皮纸", "shellMoss": "森雾浅绿", "shellStone": "雾石浅灰", "shellPineDark": "松林深墨", "shellWalnut": "胡桃暗木", "shellCustom": "自定义色板",
     "name": "简体中文",
     "pastTitle": "历史版本", "pastCurrent": "当前版本",
     "pastHint": "在新标签页打开独立设置的旧版，或下载其 HTML 文件，不影响当前应用。",
@@ -509,6 +520,7 @@ const _overrides = {
     "fatalTitle": "发生意外错误", "resetAndReload": "重置并刷新", "reloadOnly": "刷新"
   },
   "ja": {
+    "p2pLobbyTitle": "オンラインロビー", "shellTheme": "背景・パネルの目に優しい配色", "shellWarm": "ウォームクリーム", "shellParchment": "ソフトパーチメント", "shellMoss": "フォレストミスト", "shellStone": "ストーングレー", "shellPineDark": "パインインク", "shellWalnut": "ウォールナット暗木", "shellCustom": "カスタム色",
     "name": "日本語", "appTitle": "コントラクトブリッジ",
     "pastTitle": "バージョン履歴", "pastCurrent": "現在のバージョン", "openPast": "開く", "savePast": "保存", "pastAll": "すべて表示",
     "language": "言語", "auto": "自動検出", "help": "ヘルプ", "close": "閉じる",
@@ -529,6 +541,7 @@ const _overrides = {
     "accept": "承認", "decline": "拒否", "cancel": "キャンセル", "applyStart": "適用して開始"
   },
   "ko": {
+    "p2pLobbyTitle": "온라인 로비", "shellTheme": "배경 및 패널 눈 보호 색상", "shellWarm": "웜 크림", "shellParchment": "소프트 양피지", "shellMoss": "포레스트 미스트", "shellStone": "스톤 그레이", "shellPineDark": "파인 잉크", "shellWalnut": "월넛 다크", "shellCustom": "사용자 지정 색상",
     "name": "한국어", "appTitle": "컨트랙트 브리지",
     "language": "언어", "auto": "자동 감지", "help": "도움말", "close": "닫기",
     "download": "오프라인 HTML 다운로드",
@@ -545,6 +558,7 @@ const _overrides = {
     "accept": "수락", "decline": "거절", "cancel": "취소", "applyStart": "적용 및 시작"
   },
   "es": {
+    "p2pLobbyTitle": "Sala en línea", "shellTheme": "Tono suave para fondo y paneles", "shellWarm": "Crema cálido", "shellParchment": "Pergamino suave", "shellMoss": "Niebla bosque", "shellStone": "Gris piedra", "shellPineDark": "Tinta pino", "shellWalnut": "Nogal oscuro", "shellCustom": "Color personalizado",
     "name": "Español", "appTitle": "Bridge de Contrato",
     "language": "Idioma", "auto": "Automático", "help": "Ayuda", "close": "Cerrar",
     "download": "Descargar HTML sin conexión",
@@ -560,6 +574,7 @@ const _overrides = {
     "teamNS": "NS (Sur · Tú)", "teamEW": "EO (Rival)", "teamNSBase": "NS", "teamEWBase": "EO", "teamSelf": "{team} ({seat} · Tú)", "teamOpp": "{team} (Rival)", "seat0": "Sur", "seat1": "Oeste", "seat2": "Norte", "seat3": "Este", "seatYou": "{seat} (Tú)", "youShort": "Tú"
   },
   "pt": {
+    "p2pLobbyTitle": "Lobby Online", "shellTheme": "Tom confortável de fundo e painéis", "shellWarm": "Creme quente", "shellParchment": "Pergaminho suave", "shellMoss": "Névoa floresta", "shellStone": "Cinza pedra", "shellPineDark": "Tinta pinho", "shellWalnut": "Nogueira escura", "shellCustom": "Cor personalizada",
     "name": "Português", "appTitle": "Bridge Contratual",
     "language": "Idioma", "auto": "Automático", "help": "Ajuda", "close": "Fechar",
     "download": "Baixar HTML offline",
@@ -575,6 +590,7 @@ const _overrides = {
     "teamNS": "NS (Sul · Você)", "teamEW": "OL (Rival)", "teamNSBase": "NS", "teamEWBase": "OL", "teamSelf": "{team} ({seat} · Você)", "teamOpp": "{team} (Rival)", "seat0": "Sul", "seat1": "Oeste", "seat2": "Norte", "seat3": "Leste", "seatYou": "{seat} (Você)", "youShort": "Você"
   },
   "fr": {
+    "p2pLobbyTitle": "Salon en ligne", "shellTheme": "Teinte reposante (fond et panneaux)", "shellWarm": "Crème chaude", "shellParchment": "Parchemin doux", "shellMoss": "Brume forêt", "shellStone": "Gris pierre", "shellPineDark": "Encre pin", "shellWalnut": "Noyer sombre", "shellCustom": "Couleur personnalisée",
     "name": "Français", "appTitle": "Bridge Contrat",
     "language": "Langue", "auto": "Automatique", "help": "Aide", "close": "Fermer",
     "download": "Télécharger le HTML hors ligne",
@@ -590,6 +606,7 @@ const _overrides = {
     "teamNS": "NS (Sud · Vous)", "teamEW": "EO (Adv.)", "teamNSBase": "NS", "teamEWBase": "EO", "teamSelf": "{team} ({seat} · Vous)", "teamOpp": "{team} (Adv.)", "seat0": "Sud", "seat1": "Ouest", "seat2": "Nord", "seat3": "Est", "seatYou": "{seat} (Vous)", "youShort": "Vous"
   },
   "de": {
+    "p2pLobbyTitle": "Online-Lobby", "shellTheme": "Augenschonender Hintergrundton", "shellWarm": "Warmes Creme", "shellParchment": "Sanftes Pergament", "shellMoss": "Waldnebel", "shellStone": "Steingrau", "shellPineDark": "Kieferntinte", "shellWalnut": "Walnuss Dunkel", "shellCustom": "Eigene Farbe",
     "name": "Deutsch", "appTitle": "Kontrakt-Bridge",
     "language": "Sprache", "auto": "Automatisch", "help": "Hilfe", "close": "Schließen",
     "download": "Offline-HTML herunterladen",
@@ -605,6 +622,7 @@ const _overrides = {
     "teamNS": "NS (Süd · Du)", "teamEW": "OW (Gegner)", "teamNSBase": "NS", "teamEWBase": "OW", "teamSelf": "{team} ({seat} · Du)", "teamOpp": "{team} (Gegner)", "seat0": "Süd", "seat1": "West", "seat2": "Nord", "seat3": "Ost", "seatYou": "{seat} (Du)", "youShort": "Du"
   },
   "it": {
+    "p2pLobbyTitle": "Lobby online", "shellTheme": "Tinta riposante sfondo e pannelli", "shellWarm": "Crema caldo", "shellParchment": "Pergamena morbida", "shellMoss": "Nebbia bosco", "shellStone": "Grigio pietra", "shellPineDark": "Inchiostro pino", "shellWalnut": "Noce scuro", "shellCustom": "Colore personalizzato",
     "name": "Italiano", "appTitle": "Bridge a Contratto",
     "language": "Lingua", "auto": "Automatico", "help": "Aiuto", "close": "Chiudi",
     "download": "Scarica HTML offline",
@@ -618,6 +636,7 @@ const _overrides = {
     "teamNS": "NS (Sud · Tu)", "teamEW": "OE (Avv.)", "teamNSBase": "NS", "teamEWBase": "OE", "teamSelf": "{team} ({seat} · Tu)", "teamOpp": "{team} (Avv.)", "seat0": "Sud", "seat1": "Ovest", "seat2": "Nord", "seat3": "Est", "seatYou": "{seat} (Tu)", "youShort": "Tu"
   },
   "ru": {
+    "p2pLobbyTitle": "Онлайн-лобби", "shellTheme": "Комфортный оттенок фона и панелей", "shellWarm": "Тёплый крем", "shellParchment": "Мягкий пергамент", "shellMoss": "Лесной туман", "shellStone": "Каменный серый", "shellPineDark": "Хвойная тьма", "shellWalnut": "Тёмный орех", "shellCustom": "Свой цвет",
     "name": "Русский", "appTitle": "Контрактный бридж",
     "language": "Язык", "auto": "Автоматически", "help": "Справка", "close": "Закрыть",
     "download": "Скачать офлайн HTML",
@@ -631,6 +650,7 @@ const _overrides = {
     "teamNS": "СЮ (Юг · Вы)", "teamEW": "ЗВ (Сопер.)", "teamNSBase": "СЮ", "teamEWBase": "ЗВ", "teamSelf": "{team} ({seat} · Вы)", "teamOpp": "{team} (Сопер.)", "seat0": "Юг", "seat1": "Запад", "seat2": "Север", "seat3": "Восток", "seatYou": "{seat} (Вы)", "youShort": "Вы"
   },
   "tr": {
+    "p2pLobbyTitle": "Çevrimiçi Lobi", "shellTheme": "Göz yormayan arka plan ve panel tonu", "shellWarm": "Sıcak Krem", "shellParchment": "Yumuşak Parşömen", "shellMoss": "Orman Sisi", "shellStone": "Taş Grisi", "shellPineDark": "Çam Mürekkebi", "shellWalnut": "Koyu Ceviz", "shellCustom": "Özel renk",
     "name": "Türkçe", "appTitle": "Kontrat Briç",
     "language": "Dil", "auto": "Otomatik", "help": "Yardım", "close": "Kapat",
     "download": "Çevrimdışı HTML indir",
@@ -644,6 +664,7 @@ const _overrides = {
     "teamNS": "KG (Güney · Sen)", "teamEW": "DB (Rakip)", "teamNSBase": "KG", "teamEWBase": "DB", "teamSelf": "{team} ({seat} · Sen)", "teamOpp": "{team} (Rakip)", "seat0": "Güney", "seat1": "Batı", "seat2": "Kuzey", "seat3": "Doğu", "seatYou": "{seat} (Sen)", "youShort": "Sen"
   },
   "ar": {
+    "p2pLobbyTitle": "غرفة اللعب عبر الإنترنت", "shellTheme": "لون مريح للعين للخلفية واللوحات", "shellWarm": "كريمي دافئ", "shellParchment": "رقّ ناعم", "shellMoss": "ضباب الغابة", "shellStone": "رمادي حجري", "shellPineDark": "حبر الصنوبر", "shellWalnut": "جوز داكن", "shellCustom": "لون مخصص",
     "name": "العربية", "appTitle": "جسر العقد (بريدج)",
     "language": "اللغة", "auto": "تلقائي", "help": "مساعدة", "close": "إغلاق",
     "download": "تنزيل HTML دون اتصال",
@@ -657,6 +678,7 @@ const _overrides = {
     "teamNS": "شمال-جنوب (جنوب · أنت)", "teamEW": "شرق-غرب (الخصم)", "teamNSBase": "شمال-جنوب", "teamEWBase": "شرق-غرب", "teamSelf": "{team} ({seat} · أنت)", "teamOpp": "{team} (الخصم)", "seat0": "جنوب", "seat1": "غرب", "seat2": "شمال", "seat3": "شرق", "seatYou": "{seat} (أنت)", "youShort": "أنت"
   },
   "hi": {
+    "p2pLobbyTitle": "ऑनलाइन लॉबी", "shellTheme": "आँखों के लिए आरामदेह पृष्ठभूमि रंग", "shellWarm": "वॉर्म क्रीम", "shellParchment": "सॉफ़्ट पार्चमेंट", "shellMoss": "फ़ॉरेस्ट मिस्ट", "shellStone": "स्टोन ग्रे", "shellPineDark": "पाइन इंक", "shellWalnut": "डार्क वॉलनट", "shellCustom": "कस्टम रंग",
     "name": "हिन्दी", "appTitle": "कॉन्ट्रैक्ट ब्रिज",
     "language": "भाषा", "auto": "स्वतः", "help": "सहायता", "close": "बंद करें",
     "download": "ऑफ़लाइन HTML डाउनलोड करें",
@@ -670,6 +692,7 @@ const _overrides = {
     "teamNS": "उ-द (दक्षिण · आप)", "teamEW": "पू-प (विपक्षी)", "teamNSBase": "उ-द", "teamEWBase": "पू-प", "teamSelf": "{team} ({seat} · आप)", "teamOpp": "{team} (विपक्षी)", "seat0": "दक्षिण", "seat1": "पश्चिम", "seat2": "उत्तर", "seat3": "पूर्व", "seatYou": "{seat} (आप)", "youShort": "आप"
   },
   "bn": {
+    "p2pLobbyTitle": "অনলাইন লবি", "shellTheme": "চোখ-আরামদায়ক পটভূমি ও প্যানেল রং", "shellWarm": "ওয়ার্ম ক্রিম", "shellParchment": "সফট পার্চমেন্ট", "shellMoss": "ফরেস্ট মিস্ট", "shellStone": "স্টোন গ্রে", "shellPineDark": "পাইন ইঙ্ক", "shellWalnut": "ডার্ক ওয়ালনাট", "shellCustom": "কাস্টম রং",
     "name": "বাংলা", "appTitle": "কন্ট্রাক্ট ব্রিজ",
     "language": "ভাষা", "auto": "স্বয়ংক্রিয়", "help": "সহায়তা", "close": "বন্ধ",
     "download": "অফলাইন HTML ডাউনলোড",
@@ -682,6 +705,7 @@ const _overrides = {
     "teamNS": "উ-দ (দক্ষিণ · আপনি)", "teamEW": "পূ-প (প্রতিপক্ষ)", "teamNSBase": "উ-দ", "teamEWBase": "পূ-প", "teamSelf": "{team} ({seat} · আপনি)", "teamOpp": "{team} (প্রতিপক্ষ)", "seat0": "দক্ষিণ", "seat1": "পশ্চিম", "seat2": "উত্তর", "seat3": "পূর্ব", "seatYou": "{seat} (আপনি)", "youShort": "আপনি"
   },
   "id": {
+    "p2pLobbyTitle": "Lobi Online", "shellTheme": "Warna latar & panel ramah mata", "shellWarm": "Krem Hangat", "shellParchment": "Perkamen Lembut", "shellMoss": "Kabut Hutan", "shellStone": "Abu Batu", "shellPineDark": "Tinta Pinus", "shellWalnut": "Kenari Gelap", "shellCustom": "Warna kustom",
     "name": "Bahasa Indonesia", "appTitle": "Bridge Kontrak",
     "language": "Bahasa", "auto": "Otomatis", "help": "Bantuan", "close": "Tutup",
     "download": "Unduh HTML luring",
@@ -694,6 +718,7 @@ const _overrides = {
     "teamNS": "US (Selatan · Anda)", "teamEW": "TB (Lawan)", "teamNSBase": "US", "teamEWBase": "TB", "teamSelf": "{team} ({seat} · Anda)", "teamOpp": "{team} (Lawan)", "seat0": "Selatan", "seat1": "Barat", "seat2": "Utara", "seat3": "Timur", "seatYou": "{seat} (Anda)", "youShort": "Anda"
   },
   "vi": {
+    "p2pLobbyTitle": "Sảnh trực tuyến", "shellTheme": "Tông màu dịu mắt nền & bảng điều khiển", "shellWarm": "Kem ấm", "shellParchment": "Giấy da dịu", "shellMoss": "Sương rừng", "shellStone": "Xám đá", "shellPineDark": "Mực thông", "shellWalnut": "Óc chó tối", "shellCustom": "Màu tùy chỉnh",
     "name": "Tiếng Việt", "appTitle": "Bài Bridge",
     "language": "Ngôn ngữ", "auto": "Tự động", "help": "Trợ giúp", "close": "Đóng",
     "download": "Tải HTML ngoại tuyến",
@@ -706,6 +731,7 @@ const _overrides = {
     "teamNS": "BN (Nam · Bạn)", "teamEW": "ĐT (Đối thủ)", "teamNSBase": "BN", "teamEWBase": "ĐT", "teamSelf": "{team} ({seat} · Bạn)", "teamOpp": "{team} (Đối thủ)", "seat0": "Nam", "seat1": "Tây", "seat2": "Bắc", "seat3": "Đông", "seatYou": "{seat} (Bạn)", "youShort": "Bạn"
   },
   "th": {
+    "p2pLobbyTitle": "ล็อบบี้ออนไลน์", "shellTheme": "โทนสีพื้นหลังและแผงถนอมสายตา", "shellWarm": "ครีมอุ่น", "shellParchment": "กระดาษไขนุ่ม", "shellMoss": "หมอกป่า", "shellStone": "เทาหิน", "shellPineDark": "หมึกสน", "shellWalnut": "วอลนัตเข้ม", "shellCustom": "สีกำหนดเอง",
     "name": "ไทย", "appTitle": "คอนแทรกต์บริดจ์",
     "language": "ภาษา", "auto": "อัตโนมัติ", "help": "ช่วยเหลือ", "close": "ปิด",
     "download": "ดาวน์โหลด HTML ออฟไลน์",

@@ -91,3 +91,9 @@ node -e "console.log('Verify:', 'https://peterkuo.github.io/bridge/version.js')"
   - 繁中：「經典 4 人 2v2 合約橋牌，支援 SAYC 自然制叫牌與白話解說、攤明手控牌、複式／簡易／盤局計分、Lv.1–6 電腦（殘局精算）與 SRA 加密連線。」
   - 英文：「Classic 4-player 2v2 Contract Bridge with SAYC bidding explanations, dummy reveal, Duplicate/Mini-Bridge/Rubber scoring, Lv.1–6 AI with exact endgame solver, and SRA P2P.」
 - 待總控窗口於冷卻期結束後執行上方一鍵補發布指令，並同步收錄至 `webApps` 與 `webApps.html`。
+
+## 2026-12-27 Wave 2 規範對齊紀錄（`v004`）
+- **`R163` 綠絨桌校準護眼主題**：於「？」外觀偏好新增 6 組校準色票＋自訂 `<input type="color">`（自動依亮度保底 ≥ 7:1），深色模式下 52 張記牌器／叫牌表／評估／彈窗全面 token 化，牌桌白卡面維持高對比。
+- **P2P 連線大廳與桌機側欄自適應**：`#p2pLobbyBox` 補「連線大廳」標題並修正過時「Zero-trust」文案；桌機 `>= 960px` 新增可拖拉分隔線 `#paneResizer`（`300px`～`50%` 上限 `640px`、雙擊還原、鍵盤微調、記憶 `prefs.sideWidth`）＋右欄 `container-type: inline-size` 元件同步放大。
+- **共通規範修復**：`@media screen { [hidden] { display: none !important; } }`（R105）、`#language` 移入 `#helpDialog`（R100）、`#helpDialog` 移至首個 `<dialog>`（R111/R168）、`t()` 去除原始 key fallback（R095）、`#appToast` 預設隱藏（R154）、`.room-input` `flex-shrink: 0`（R115）、移除 `#mbAutoBtn` 造成 `{c}` 佔位符殘留之靜態 `data-text="miniBridgeAuto"`，升版 `v004` 並重建 `offline.html`。
+- **驗收全過**：`verify.mjs`（17/17）、`stability-lint`（0 error / 0 warn）、`stability-smoke`（8/8）、`state-test`（1000 games）、`differential`、`properties`、`crypto-p2p`、`mutation`（12/12）、`test-e2e-edge`（0 error）。
