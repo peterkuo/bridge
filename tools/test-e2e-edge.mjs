@@ -137,7 +137,7 @@ try {
       handSvgCount: document.querySelectorAll('#playerHand svg.pcard-svg').length,
       undoText: document.getElementById('undoBtn')?.textContent,
       fwdText: document.getElementById('redoBtn')?.textContent,
-      moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href'),
+      moreAppsHref: document.getElementById('moreApps')?.getAttribute('href'),
       trackerCells: document.querySelectorAll('#deckMatrix .dm-cell').length,
       voidCells: document.querySelectorAll('#voidMatrix .void-cell').length,
       hasAuctionTable: !!document.querySelector('#auctionTableWrap table.auction-table'),

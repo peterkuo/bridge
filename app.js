@@ -418,6 +418,7 @@
     document.documentElement.dataset.felt = prefs.felt || 'pine';
     if ($('feltSelect')) $('feltSelect').value = prefs.felt || 'pine';
     if ($('helpFeltSelect')) $('helpFeltSelect').value = prefs.felt || 'pine';
+    if ($('helpAiSpeedSelect')) $('helpAiSpeedSelect').value = prefs.aiSpeed || 'normal';
     if ($('fourColorToggle')) $('fourColorToggle').checked = Boolean(prefs.fourColor);
     if ($('helpFourColor')) $('helpFourColor').checked = Boolean(prefs.fourColor);
     applyShellTheme();
@@ -647,6 +648,8 @@
     evalCacheKey = '';
     if (mode === 'p2p' && p2p?.isHost) syncP2PState();
     renderAll();
+    // Resume only at the live end of solo history. Earlier positions stay paused.
+    if (mode === 'solo' && !redoStack.length) scheduleAI();
   }
 
   function openUndoConsent(requesterSeat) {
@@ -984,9 +987,39 @@
     savePrefs();
   }
 
+  let aiPendingRun = null;
+  const AI_SPEED_MS = {
+    slow:   { play: 1400, bid: 1000, lead: 1400 },
+    normal: { play: 900,  bid: 700,  lead: 1000 },
+    fast:   { play: 450,  bid: 350,  lead: 900  }
+  };
+  function currentSpeedTiming() {
+    return AI_SPEED_MS[prefs.aiSpeed] || AI_SPEED_MS.normal;
+  }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (aiTimer && aiPendingRun) {
+      const fn = aiPendingRun;
+      clearTimeout(aiTimer);
+      aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   function scheduleAI() {
     clearTimeout(aiTimer);
     aiTimer = null;
+    aiPendingRun = null;
+    setAiWaitingFlag(false);
     if (!state || state.phase === 'done' || state.phase === 'minibridge_select') return;
     if (pendingCurtainSeat >= 0) return;
     if (mode === 'p2p' && !p2p?.isHost) return; // Host drives AI seats transparently
@@ -996,9 +1029,12 @@
     const schedEpoch = controllerEpoch;
     const schedSeq = state.seq || 0;
     const schedBoard = state.boardNo;
-    const delay = state.phase === 'auction' ? 280 : (state.currentTrick.length === 0 ? 420 : 280);
-    aiTimer = setTimeout(() => {
+    const timing = currentSpeedTiming();
+    const delay = state.phase === 'auction' ? timing.bid : (state.currentTrick.length === 0 ? timing.lead : timing.play);
+    const runMove = () => {
       aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
       if (schedEpoch !== controllerEpoch) return;
       if (!state || state.phase === 'done' || state.boardNo !== schedBoard || (state.seq || 0) !== schedSeq) return;
       if (pendingCurtainSeat >= 0 || canHumanActNow()) return;
@@ -1012,7 +1048,10 @@
         const card = AI.chooseCard(vs, lv);
         submitCard(card);
       }
-    }, delay);
+    };
+    aiPendingRun = runMove;
+    setAiWaitingFlag(true);
+    aiTimer = setTimeout(runMove, delay);
   }
 
   // ---- Build & Render UI ----
@@ -1267,6 +1306,7 @@
     for (const [id, code] of [['callPassBtn', 'P'], ['callDblBtn', 'X'], ['callRdblBtn', 'XX']]) {
       const b = $(id);
       b.disabled = !legal.includes(code);
+      b.onclick = () => submitBid(code);
       b.classList.toggle('rec', code === recCall);
     }
   }
@@ -2208,6 +2248,16 @@
     $('feltSelect').onchange = e => syncLook(e.target.value, $('fourColorToggle').checked);
     $('fourColorToggle').onchange = e => syncLook($('feltSelect').value, e.target.checked);
     $('helpFeltSelect').onchange = e => syncLook(e.target.value, $('helpFourColor').checked);
+    if ($('helpAiSpeedSelect')) {
+      $('helpAiSpeedSelect').onchange = e => { prefs.aiSpeed = e.target.value; savePrefs(); };
+    }
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', e => {
+        if (e.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
+      });
+    }
     $('helpFourColor').onchange = e => syncLook($('helpFeltSelect').value, e.target.checked);
     document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
       btn.onclick = () => { prefs.shellTheme = btn.dataset.swatch || 'warm'; savePrefs(); applyShellTheme(); };
@@ -2219,8 +2269,8 @@
     // Record I/O
     $('ioBtn').onclick = openIoDialog;
     $('ioCopyBtn').onclick = async () => {
-      try { await navigator.clipboard.writeText($('ioTextarea').value); toast(t('copied')); }
-      catch { $('ioTextarea').select(); toast(t('copied')); }
+      try { await copyWithFallback($('ioTextarea').value); toast(t('copied')); }
+      catch { $('ioTextarea').select(); toast(t('copyFailed')); }
     };
     $('ioDownloadBtn').onclick = () => {
       const blob = new Blob([$('ioTextarea').value], { type: 'text/plain;charset=utf-8' });
@@ -2282,8 +2332,8 @@
 
     // Share actions
     $('shareCopyLinkBtn').onclick = async () => {
-      try { await navigator.clipboard.writeText($('shareUrlInput').value); toast(t('copied')); }
-      catch { $('shareUrlInput').select(); toast(t('copied')); }
+      try { await copyWithFallback($('shareUrlInput').value); toast(t('copied')); }
+      catch { $('shareUrlInput').select(); toast(t('copyFailed')); }
     };
     if ($('shareCopySummaryBtn')) {
       $('shareCopySummaryBtn').onclick = async () => {
@@ -2303,14 +2353,14 @@
           scoreLine = ` · NS ${ns >= 0 ? '+' + ns : ns} / EW ${ew >= 0 ? '+' + ew : ew}`;
         }
         const summary = `${t('appTitle')} · ${t('boardLabel', { n: state?.boardNo || 1 })} · ${ct} (${tricksTxt})${scoreLine}\n${shareUrl}`;
-        try { await navigator.clipboard.writeText(summary); toast(t('copied')); }
-        catch { toast(t('copied')); }
+        try { await copyWithFallback(summary); toast(t('copied')); }
+        catch { toast(t('copyFailed')); }
       };
     }
     $('shareCopyRecordBtn').onclick = async () => {
       const rec = C.serializeRecord(state);
-      try { await navigator.clipboard.writeText(rec); toast(t('copied')); }
-      catch { toast(t('copied')); }
+      try { await copyWithFallback(rec); toast(t('copied')); }
+      catch { toast(t('copyFailed')); }
     };
     $('shareNativeBtn').onclick = async () => {
       try { await navigator.share({ title: t('appTitle'), url: $('shareUrlInput').value }); } catch { /* cancelled */ }
@@ -2402,3 +2452,26 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
 })();
+
+async function copyWithFallback(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch {
+    // Clipboard access can be unavailable even on a secure origin.
+  }
+  const active = document.activeElement;
+  const field = document.createElement('textarea');
+  field.readOnly = true;
+  field.value = text;
+  field.style.cssText = 'position:fixed;inset:0 auto auto 0;opacity:0;font-size:16px';
+  (active?.closest('dialog[open]') || document.body).append(field);
+  try {
+    field.focus({ preventScroll: true });
+    field.select();
+    if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+  } finally {
+    field.remove();
+    active?.focus({ preventScroll: true });
+  }
+}

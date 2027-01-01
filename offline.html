@@ -850,7 +850,8 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
-</style>
+
+.table-felt[data-ai-waiting="1"] { cursor: pointer; }</style>
 </head>
 <body>
   <div class="app-shell">
@@ -1165,6 +1166,13 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
               <option value="dark" data-text="feltDark">Low-Glare Dark</option>
             </select>
           </label>
+          <label class="field-check"><span data-text="aiSpeed">AI speed</span>
+            <select id="helpAiSpeedSelect" class="ctrl-select">
+              <option value="slow" data-text="speedSlow">Slow (1.4s)</option>
+              <option value="normal" data-text="speedNormal">Normal (0.9s)</option>
+              <option value="fast" data-text="speedFast">Fast (0.45s)</option>
+            </select>
+          </label>
           <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
         </div>
         <div class="shell-theme-group">
@@ -1219,7 +1227,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
-        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+        <a id="moreApps" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
   </dialog>
@@ -1393,7 +1401,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -1650,6 +1658,10 @@ const _baseEn = {
   "feltLinen": "Warm Linen",
   "feltNavy": "Deep Navy",
   "feltDark": "Low-Glare Dark",
+  "aiSpeed": "AI speed",
+  "speedSlow": "Slow (1.4s)",
+  "speedNormal": "Normal (0.9s)",
+  "speedFast": "Fast (0.45s)",
   "fourColor": "4-Color suits (colorblind-friendly)",
   "applyStart": "Apply & Start",
   "cancel": "Cancel",
@@ -1830,6 +1842,7 @@ const _overrides = {
     "vulRotate16": "標準 16 牌輪替", "vulFixedNone": "固定雙無身價", "vulFixedBoth": "固定雙有身價",
     "appearance": "牌桌外觀", "feltTheme": "護眼桌布",
     "feltPine": "深松綠絨", "feltLinen": "暖麻米色", "feltNavy": "深海軍藍", "feltDark": "低對比暗色",
+    "aiSpeed": "電腦出牌速度", "speedSlow": "慢（1.4秒）", "speedNormal": "適中（0.9秒）", "speedFast": "快（0.45秒）",
     "fourColor": "四色花色（色盲友善）", "applyStart": "套用並開局", "cancel": "取消",
     "ioHint": "可複製或下載目前的 BRIDGE-RECORD v1 牌譜，或直接貼上舊牌譜還原對局。",
     "copy": "複製", "copied": "已複製！", "downloadTxt": "下載 .txt", "loadRecord": "還原貼上的牌譜",
@@ -2171,6 +2184,29 @@ function detectLanguage(languages, fallback) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { messages, detectLanguage };
+}
+
+for (const [code, labels] of Object.entries({
+  "en": {"copyFailed":"Copy failed"},
+  "zh-TW": {"copyFailed":"複製失敗"},
+  "zh-CN": {"copyFailed":"复制失败"},
+  "ja": {"copyFailed":"コピーできませんでした"},
+  "ko": {"copyFailed":"복사 실패"},
+  "es": {"copyFailed":"No se pudo copiar"},
+  "pt": {"copyFailed":"Falha ao copiar"},
+  "fr": {"copyFailed":"Échec de la copie"},
+  "de": {"copyFailed":"Kopieren fehlgeschlagen"},
+  "it": {"copyFailed":"Copia non riuscita"},
+  "ru": {"copyFailed":"Не удалось скопировать"},
+  "tr": {"copyFailed":"Kopyalama başarısız"},
+  "ar": {"copyFailed":"تعذّر النسخ"},
+  "hi": {"copyFailed":"कॉपी नहीं हुआ"},
+  "bn": {"copyFailed":"কপি করা যায়নি"},
+  "id": {"copyFailed":"Gagal menyalin"},
+  "vi": {"copyFailed":"Không thể sao chép"},
+  "th": {"copyFailed":"คัดลอกไม่สำเร็จ"}
+})) {
+  if (messages[code]) Object.assign(messages[code], labels);
 }
 </script>
 <script>
@@ -6075,6 +6111,7 @@ if (typeof module !== 'undefined' && module.exports) {
     document.documentElement.dataset.felt = prefs.felt || 'pine';
     if ($('feltSelect')) $('feltSelect').value = prefs.felt || 'pine';
     if ($('helpFeltSelect')) $('helpFeltSelect').value = prefs.felt || 'pine';
+    if ($('helpAiSpeedSelect')) $('helpAiSpeedSelect').value = prefs.aiSpeed || 'normal';
     if ($('fourColorToggle')) $('fourColorToggle').checked = Boolean(prefs.fourColor);
     if ($('helpFourColor')) $('helpFourColor').checked = Boolean(prefs.fourColor);
     applyShellTheme();
@@ -6304,6 +6341,8 @@ if (typeof module !== 'undefined' && module.exports) {
     evalCacheKey = '';
     if (mode === 'p2p' && p2p?.isHost) syncP2PState();
     renderAll();
+    // Resume only at the live end of solo history. Earlier positions stay paused.
+    if (mode === 'solo' && !redoStack.length) scheduleAI();
   }
 
   function openUndoConsent(requesterSeat) {
@@ -6641,9 +6680,39 @@ if (typeof module !== 'undefined' && module.exports) {
     savePrefs();
   }
 
+  let aiPendingRun = null;
+  const AI_SPEED_MS = {
+    slow:   { play: 1400, bid: 1000, lead: 1400 },
+    normal: { play: 900,  bid: 700,  lead: 1000 },
+    fast:   { play: 450,  bid: 350,  lead: 900  }
+  };
+  function currentSpeedTiming() {
+    return AI_SPEED_MS[prefs.aiSpeed] || AI_SPEED_MS.normal;
+  }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (aiTimer && aiPendingRun) {
+      const fn = aiPendingRun;
+      clearTimeout(aiTimer);
+      aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   function scheduleAI() {
     clearTimeout(aiTimer);
     aiTimer = null;
+    aiPendingRun = null;
+    setAiWaitingFlag(false);
     if (!state || state.phase === 'done' || state.phase === 'minibridge_select') return;
     if (pendingCurtainSeat >= 0) return;
     if (mode === 'p2p' && !p2p?.isHost) return; // Host drives AI seats transparently
@@ -6653,9 +6722,12 @@ if (typeof module !== 'undefined' && module.exports) {
     const schedEpoch = controllerEpoch;
     const schedSeq = state.seq || 0;
     const schedBoard = state.boardNo;
-    const delay = state.phase === 'auction' ? 280 : (state.currentTrick.length === 0 ? 420 : 280);
-    aiTimer = setTimeout(() => {
+    const timing = currentSpeedTiming();
+    const delay = state.phase === 'auction' ? timing.bid : (state.currentTrick.length === 0 ? timing.lead : timing.play);
+    const runMove = () => {
       aiTimer = null;
+      aiPendingRun = null;
+      setAiWaitingFlag(false);
       if (schedEpoch !== controllerEpoch) return;
       if (!state || state.phase === 'done' || state.boardNo !== schedBoard || (state.seq || 0) !== schedSeq) return;
       if (pendingCurtainSeat >= 0 || canHumanActNow()) return;
@@ -6669,7 +6741,10 @@ if (typeof module !== 'undefined' && module.exports) {
         const card = AI.chooseCard(vs, lv);
         submitCard(card);
       }
-    }, delay);
+    };
+    aiPendingRun = runMove;
+    setAiWaitingFlag(true);
+    aiTimer = setTimeout(runMove, delay);
   }
 
   // ---- Build & Render UI ----
@@ -6924,6 +6999,7 @@ if (typeof module !== 'undefined' && module.exports) {
     for (const [id, code] of [['callPassBtn', 'P'], ['callDblBtn', 'X'], ['callRdblBtn', 'XX']]) {
       const b = $(id);
       b.disabled = !legal.includes(code);
+      b.onclick = () => submitBid(code);
       b.classList.toggle('rec', code === recCall);
     }
   }
@@ -7865,6 +7941,16 @@ if (typeof module !== 'undefined' && module.exports) {
     $('feltSelect').onchange = e => syncLook(e.target.value, $('fourColorToggle').checked);
     $('fourColorToggle').onchange = e => syncLook($('feltSelect').value, e.target.checked);
     $('helpFeltSelect').onchange = e => syncLook(e.target.value, $('helpFourColor').checked);
+    if ($('helpAiSpeedSelect')) {
+      $('helpAiSpeedSelect').onchange = e => { prefs.aiSpeed = e.target.value; savePrefs(); };
+    }
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', e => {
+        if (e.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
+      });
+    }
     $('helpFourColor').onchange = e => syncLook($('helpFeltSelect').value, e.target.checked);
     document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
       btn.onclick = () => { prefs.shellTheme = btn.dataset.swatch || 'warm'; savePrefs(); applyShellTheme(); };
@@ -7876,8 +7962,8 @@ if (typeof module !== 'undefined' && module.exports) {
     // Record I/O
     $('ioBtn').onclick = openIoDialog;
     $('ioCopyBtn').onclick = async () => {
-      try { await navigator.clipboard.writeText($('ioTextarea').value); toast(t('copied')); }
-      catch { $('ioTextarea').select(); toast(t('copied')); }
+      try { await copyWithFallback($('ioTextarea').value); toast(t('copied')); }
+      catch { $('ioTextarea').select(); toast(t('copyFailed')); }
     };
     $('ioDownloadBtn').onclick = () => {
       const blob = new Blob([$('ioTextarea').value], { type: 'text/plain;charset=utf-8' });
@@ -7939,8 +8025,8 @@ if (typeof module !== 'undefined' && module.exports) {
 
     // Share actions
     $('shareCopyLinkBtn').onclick = async () => {
-      try { await navigator.clipboard.writeText($('shareUrlInput').value); toast(t('copied')); }
-      catch { $('shareUrlInput').select(); toast(t('copied')); }
+      try { await copyWithFallback($('shareUrlInput').value); toast(t('copied')); }
+      catch { $('shareUrlInput').select(); toast(t('copyFailed')); }
     };
     if ($('shareCopySummaryBtn')) {
       $('shareCopySummaryBtn').onclick = async () => {
@@ -7960,14 +8046,14 @@ if (typeof module !== 'undefined' && module.exports) {
           scoreLine = ` · NS ${ns >= 0 ? '+' + ns : ns} / EW ${ew >= 0 ? '+' + ew : ew}`;
         }
         const summary = `${t('appTitle')} · ${t('boardLabel', { n: state?.boardNo || 1 })} · ${ct} (${tricksTxt})${scoreLine}\n${shareUrl}`;
-        try { await navigator.clipboard.writeText(summary); toast(t('copied')); }
-        catch { toast(t('copied')); }
+        try { await copyWithFallback(summary); toast(t('copied')); }
+        catch { toast(t('copyFailed')); }
       };
     }
     $('shareCopyRecordBtn').onclick = async () => {
       const rec = C.serializeRecord(state);
-      try { await navigator.clipboard.writeText(rec); toast(t('copied')); }
-      catch { toast(t('copied')); }
+      try { await copyWithFallback(rec); toast(t('copied')); }
+      catch { toast(t('copyFailed')); }
     };
     $('shareNativeBtn').onclick = async () => {
       try { await navigator.share({ title: t('appTitle'), url: $('shareUrlInput').value }); } catch { /* cancelled */ }
@@ -8059,6 +8145,29 @@ if (typeof module !== 'undefined' && module.exports) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
   else boot();
 })();
+
+async function copyWithFallback(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch {
+    // Clipboard access can be unavailable even on a secure origin.
+  }
+  const active = document.activeElement;
+  const field = document.createElement('textarea');
+  field.readOnly = true;
+  field.value = text;
+  field.style.cssText = 'position:fixed;inset:0 auto auto 0;opacity:0;font-size:16px';
+  (active?.closest('dialog[open]') || document.body).append(field);
+  try {
+    field.focus({ preventScroll: true });
+    field.select();
+    if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+  } finally {
+    field.remove();
+    active?.focus({ preventScroll: true });
+  }
+}
 </script>
 </body>
 </html>

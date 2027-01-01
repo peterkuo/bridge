@@ -836,3 +836,5 @@ html[data-felt="linen"] .dummy-spread { background: rgba(255, 253, 248, 0.68); b
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+.table-felt[data-ai-waiting="1"] { cursor: pointer; }

@@ -97,3 +97,15 @@ node -e "console.log('Verify:', 'https://peterkuo.github.io/bridge/version.js')"
 - **P2P 連線大廳與桌機側欄自適應**：`#p2pLobbyBox` 補「連線大廳」標題並修正過時「Zero-trust」文案；桌機 `>= 960px` 新增可拖拉分隔線 `#paneResizer`（`300px`～`50%` 上限 `640px`、雙擊還原、鍵盤微調、記憶 `prefs.sideWidth`）＋右欄 `container-type: inline-size` 元件同步放大。
 - **共通規範修復**：`@media screen { [hidden] { display: none !important; } }`（R105）、`#language` 移入 `#helpDialog`（R100）、`#helpDialog` 移至首個 `<dialog>`（R111/R168）、`t()` 去除原始 key fallback（R095）、`#appToast` 預設隱藏（R154）、`.room-input` `flex-shrink: 0`（R115）、移除 `#mbAutoBtn` 造成 `{c}` 佔位符殘留之靜態 `data-text="miniBridgeAuto"`，升版 `v004` 並重建 `offline.html`。
 - **驗收全過**：`verify.mjs`（17/17）、`stability-lint`（0 error / 0 warn）、`stability-smoke`（8/8）、`state-test`（1000 games）、`differential`、`properties`、`crypto-p2p`、`mutation`（12/12）、`test-e2e-edge`（0 error）。
+
+## 2026-12-29 · wave1 BRIDGE-P1-002
+
+單人前進至歷史末端才交回既有 scheduleAI 判斷下一手。保留中途回看，不改叫牌、出牌、棋力、同機或連線規則。 Chrome 桌機及手機尺寸離線檔、專案測試 17 項通過，靜態檢查無新增錯誤或警告。v005 僅本機預覽，未提交、未發布。
+
+## 2026-12-29 · wave3 BRIDGE-P1-001
+
+固定停叫、加倍與再加倍共用原 submitBid。保留合法性及悔棋前進排程。 Chrome 本機網頁與離線檔、專案測試 17 項通過，靜態檢查無新增錯誤或警告。v005 僅本機預覽，未提交、未發布。
+
+## T5 靜態回測 · v005
+
+已處理 clipboard-missing-execcommand、moreapps-id-nonstandard。Chrome 網頁與離線版、專案測試 17 項及 strict 通過。沿用本機候選，未提交、未發布。

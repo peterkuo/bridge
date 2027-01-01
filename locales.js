@@ -252,6 +252,10 @@ const _baseEn = {
   "feltLinen": "Warm Linen",
   "feltNavy": "Deep Navy",
   "feltDark": "Low-Glare Dark",
+  "aiSpeed": "AI speed",
+  "speedSlow": "Slow (1.4s)",
+  "speedNormal": "Normal (0.9s)",
+  "speedFast": "Fast (0.45s)",
   "fourColor": "4-Color suits (colorblind-friendly)",
   "applyStart": "Apply & Start",
   "cancel": "Cancel",
@@ -432,6 +436,7 @@ const _overrides = {
     "vulRotate16": "標準 16 牌輪替", "vulFixedNone": "固定雙無身價", "vulFixedBoth": "固定雙有身價",
     "appearance": "牌桌外觀", "feltTheme": "護眼桌布",
     "feltPine": "深松綠絨", "feltLinen": "暖麻米色", "feltNavy": "深海軍藍", "feltDark": "低對比暗色",
+    "aiSpeed": "電腦出牌速度", "speedSlow": "慢（1.4秒）", "speedNormal": "適中（0.9秒）", "speedFast": "快（0.45秒）",
     "fourColor": "四色花色（色盲友善）", "applyStart": "套用並開局", "cancel": "取消",
     "ioHint": "可複製或下載目前的 BRIDGE-RECORD v1 牌譜，或直接貼上舊牌譜還原對局。",
     "copy": "複製", "copied": "已複製！", "downloadTxt": "下載 .txt", "loadRecord": "還原貼上的牌譜",
@@ -773,4 +778,27 @@ function detectLanguage(languages, fallback) {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { messages, detectLanguage };
+}
+
+for (const [code, labels] of Object.entries({
+  "en": {"copyFailed":"Copy failed"},
+  "zh-TW": {"copyFailed":"複製失敗"},
+  "zh-CN": {"copyFailed":"复制失败"},
+  "ja": {"copyFailed":"コピーできませんでした"},
+  "ko": {"copyFailed":"복사 실패"},
+  "es": {"copyFailed":"No se pudo copiar"},
+  "pt": {"copyFailed":"Falha ao copiar"},
+  "fr": {"copyFailed":"Échec de la copie"},
+  "de": {"copyFailed":"Kopieren fehlgeschlagen"},
+  "it": {"copyFailed":"Copia non riuscita"},
+  "ru": {"copyFailed":"Не удалось скопировать"},
+  "tr": {"copyFailed":"Kopyalama başarısız"},
+  "ar": {"copyFailed":"تعذّر النسخ"},
+  "hi": {"copyFailed":"कॉपी नहीं हुआ"},
+  "bn": {"copyFailed":"কপি করা যায়নি"},
+  "id": {"copyFailed":"Gagal menyalin"},
+  "vi": {"copyFailed":"Không thể sao chép"},
+  "th": {"copyFailed":"คัดลอกไม่สำเร็จ"}
+})) {
+  if (messages[code]) Object.assign(messages[code], labels);
 }
